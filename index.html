@@ -36,6 +36,7 @@ nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;st
 .bar{height:6px;border-radius:9px;background:light-dark(#43202f1c,#ffffff26);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;border-radius:9px;background:var(--avo)}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick button{text-align:left;line-height:1.2;border-radius:26px;background:var(--card);box-shadow:0 4px 18px var(--sh);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:128px}.quick b{display:block;font-weight:650}.quick span{margin-top:auto}
 .art{width:50px;height:50px;flex:none;display:block}.item .art{width:38px;height:38px}
+.cats{display:flex;gap:8px;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}.cats button{flex:none;font-size:14px;padding:6px 14px}.cats [aria-pressed=true]{background:var(--rasp);color:var(--onrasp)}
 .list{background:var(--card);border-radius:24px;box-shadow:0 4px 18px var(--sh);padding:4px 16px}.list>*+*{border-top:1px solid var(--line)}
 .item{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border-radius:0;padding:11px 0;min-height:54px;font-weight:450}.item .g{flex:1;overflow-wrap:anywhere}.item b,.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
 .seg{display:flex;background:var(--soft);border-radius:99px;padding:4px}.seg button{flex:1;background:none;padding:6px 4px;font-size:14px}.seg [aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 2px 8px var(--sh)}
@@ -60,5 +61,6 @@ video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:28px;background
 <nav id="nav"></nav>
 <dialog id="dlg" aria-label="Eingabe"><div class="sheet" id="sheet"></div></dialog>
 <div id="toast" role="status" popover="manual"></div>
+<script src="foods.js"></script>
 <script src="app.js"></script>
 </body></html>
