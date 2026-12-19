@@ -15,7 +15,7 @@ const today=()=>iso(new Date()), wd=s=>(day(s).getDay()+6)%7;
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const short=s=>`${WD[wd(s)]} ${day(s).getDate()}.${day(s).getMonth()+1}.`;
 const MEALS=['Frühstück','Mittag','Abend','Snack'];
-const COL=['#f2785c','#7fa650','#b8264f','#e79a2f'];
+const COL=['#ffae88','#a9c188','#b5446b','#ffd277'];
 
 // ---------- Startdaten ----------
 const F=(id,n,k,p,c,f,fav,last,u)=>({id,n,k,p,c,f,fav,last,u,typ:1});
@@ -58,36 +58,62 @@ function tip(x,last){const e=S.ex[x],w=Math.max(...last.s.map(s=>s.w)),t=last.s.
  if(!w)return `Ziel: ${e.lo}–${e.hi} Wiederholungen`;
  return t.length>1&&t.every(s=>s.r>=e.hi)?`Bereit zum Steigern: ${fmt(w+e.step,2)} kg probieren`:`Bleib bei ${fmt(w,2)} kg, Ziel ${e.lo}–${e.hi} Wiederholungen`}
 
+// ---------- Zeichnungen (48 x 48) ----------
+const ART={
+ avo:'<path d="M24 3c6 0 8 7 11 14 3 6 6 10 6 15 0 8-7 14-17 14S7 40 7 32c0-5 3-9 6-15 3-7 5-14 11-14Z" fill="#5f7d42"/><path d="M24 7c4 0 6 6 8 12 3 6 5 9 5 13 0 6-5 10-13 10s-13-4-13-10c0-4 2-7 5-13 2-6 4-12 8-12Z" fill="#dfe9a6"/><circle cx="24" cy="31" r="7.500" fill="#8a5638"/><circle cx="21.500" cy="28.500" r="2" fill="#b98261"/>',
+ ei:'<path d="M23 5c9-2 12 5 17 11 5 7 4 16-3 20-5 3-9 7-16 6C11 41 4 35 4 26S11 8 23 5Z" fill="#fff" stroke="#f3ddd4"/><circle cx="24" cy="24" r="9.500" fill="#ffb937"/><path d="M18 22c1-3 3-4 5-4" stroke="#ffe3a0" stroke-width="2.500" stroke-linecap="round" fill="none"/>',
+ skyr:'<path d="M8 18h32l-4 23c0 2-2 3-4 3H16c-2 0-4-1-4-3Z" fill="#9fc0d8"/><path d="M10 29h28l-1.500 8h-25Z" fill="#fff" opacity=".75"/><path d="M5 18c0-5 6-5 8-8 3-5 8-1 9-5 3 2 3 5 7 5 5 0 5 4 9 4 3 0 5 1 5 4Z" fill="#fff" stroke="#e8dcdc"/><circle cx="32" cy="10" r="4" fill="#5d6fa6"/>',
+ korn:'<path d="M6 22h36c0 13-7 21-18 21S6 35 6 22Z" fill="#f29bb2"/><g fill="#fff" stroke="#ecdcd8"><circle cx="13" cy="20" r="6"/><circle cx="22" cy="15" r="7"/><circle cx="32" cy="17" r="6.500"/><circle cx="37" cy="22" r="4"/><circle cx="20" cy="22" r="5"/><circle cx="28" cy="23" r="5"/></g><path d="M4 23h40v3H4Z" fill="#e27f9b"/>',
+ ingwer:'<path d="M13 6h22l-3 35c0 2-2 3-4 3h-8c-2 0-4-1-4-3Z" fill="#fff" stroke="#ecd9cf"/><path d="M14.500 17h19l-2 23c0 1-1 2-2.500 2h-10c-1.500 0-2.500-1-2.500-2Z" fill="#ffc44d"/><circle cx="34" cy="11" r="9" fill="#ffe27a"/><circle cx="34" cy="11" r="6.500" fill="#fff3b5"/><path d="M34 5v12M28 11h12M30 7l8 8M38 7l-8 8" stroke="#ffd24d"/>',
+ hafer:'<path d="M5 22h38c0 13-8 21-19 21S5 35 5 22Z" fill="#a9c188"/><g fill="#eccb98" stroke="#cfa368"><ellipse cx="14" cy="19" rx="7" ry="4" transform="rotate(-20 14 19)"/><ellipse cx="25" cy="15" rx="7" ry="4" transform="rotate(15 25 15)"/><ellipse cx="35" cy="19" rx="7" ry="4" transform="rotate(-12 35 19)"/><ellipse cx="23" cy="21" rx="7" ry="4"/></g>',
+ banane:'<path d="M37 5c6 18-4 36-28 36-3 0-4-4-1-5C22 33 30 24 32 7Z" fill="#ffd55c"/><path d="M35 8c4 14-5 28-24 31" stroke="#eab13a" stroke-width="1.500" fill="none"/><path d="M32 8l1-5h4l1 4Z" fill="#8a5638"/>',
+ lachs:'<path d="M6 31C6 17 20 9 35 8c5 0 8 4 7 9-2 14-13 23-28 23-5 0-8-4-8-9Z" fill="#ff9b7d"/><path d="M14 38c0-9 7-18 16-29M24 38c0-8 6-17 14-25M8 28c3-5 7-10 13-15" stroke="#ffd4c4" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+ nuss:'<path d="M24 5c12 0 18 9 18 19S35 44 24 44 6 34 6 24 12 5 24 5Z" fill="#c98f5e"/><path d="M24 6v37M16 12c-6 5 2 8-3 13s3 8 2 13M32 12c6 5-2 8 3 13s-3 8-2 13" stroke="#8a5638" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
+ bowl:'<circle cx="17" cy="18" r="8" fill="#b5446b"/><circle cx="31" cy="17" r="9" fill="#a9c188"/><circle cx="31" cy="17" r="4" fill="#8a5638"/><path d="M4 21h40c0 14-8 22-20 22S4 35 4 21Z" fill="#fff" stroke="#f0d9d4"/><path d="M8 29h32" stroke="#ffae88" stroke-width="3"/>',
+ beere:'<path d="M24 13c2-6 6-9 11-9M30 14c0-5-5-9-10-9" stroke="#587340" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="17" cy="23" r="10" fill="#b5446b"/><circle cx="32" cy="25" r="10" fill="#cf6288"/><circle cx="23" cy="35" r="9" fill="#97284f"/><circle cx="13" cy="19" r="2.500" fill="#f3b1c4"/><circle cx="29" cy="20" r="2.500" fill="#ffd0dd"/>'};
+const artKey=n=>{n=String(n).toLowerCase();for(const[k,r]of[['skyr',/skyr|joghurt|quark|milch/],['korn',/frischk|käse|reis|quinoa/],['ingwer',/ingwer|shot|saft|öl/],['avo',/avocado/],['banane',/banan/],['lachs',/lachs|fisch|garnel|shrimp/],['hafer',/hafer|müsli|granola/],['nuss',/nuss|nüss|mandel/],['ei',/(^|\s)ei(er)?(\s|,|$)/],['bowl',/bowl|salat|chili|suppe|mein /]])if(r.test(n))return k;return'beere'};
+const art=n=>`<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[artKey(n)]}</svg>`;
+const MOVE={kraft:'<g transform="rotate(-24 56 56)"><rect x="24" y="51" width="64" height="10" rx="5" fill="#fff"/><rect x="18" y="30" width="16" height="52" rx="8" fill="#b5446b"/><rect x="78" y="30" width="16" height="52" rx="8" fill="#b5446b"/><rect x="6" y="39" width="13" height="34" rx="6.500" fill="#ffae88"/><rect x="93" y="39" width="13" height="34" rx="6.500" fill="#ffae88"/></g>',
+ bein:'<path d="M56 32C28 20 8 40 12 66c3 22 24 36 44 36s41-14 44-36c4-26-16-46-44-34Z" fill="#ffae88"/><path d="M56 32c20-8 38 2 43 18 5 26-15 48-43 52 18-16 22-46 0-70Z" fill="#f2829c" opacity=".7"/><path d="M56 33c-10 22-8 48 0 68" stroke="#d9617f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M57 30C58 12 76 6 94 12 90 28 72 34 57 30Z" fill="#8faa6c"/>',
+ pil:'<ellipse cx="56" cy="94" rx="48" ry="9" fill="#b5446b" opacity=".85"/><circle cx="56" cy="50" r="38" fill="#f7a5bb"/><path d="M30 34c5-9 14-14 23-14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>',
+ ruhe:'<path d="M74 14C46 14 28 34 28 58s18 42 44 42c10 0 18-3 25-9C70 92 54 78 54 56c0-18 8-32 20-42Z" fill="#ffd277"/><path d="M22 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM92 44l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#fff"/>'};
+const move=t=>`<svg viewBox="0 0 112 112" aria-hidden="true">${MOVE[t.rest?'ruhe':/bein|po\b|glute/i.test(t.n)?'bein':t.ex.length?'kraft':'pil']}</svg>`;
+
 // ---------- Schüssel ----------
 function bowl(){
- const L=S.log[D]||[],tot=sum(D).k,scale=Math.max(S.goal.k,tot)||1,H=122;let y=150,out='';
- MEALS.forEach((n,i)=>{const k=L.filter(e=>e.m===i).reduce((a,e)=>a+val(e,'k'),0);if(!k)return;const h=k/scale*H;y-=h;out+=`<rect x="0" y="${y}" width="320" height="${h+1}" fill="${COL[i]}"/>`;if(h>17)out+=`<text x="160" y="${y+h/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${i===2?'#fff':'#221a05'}">${n}</text>`});
- return `<svg id="bowl" viewBox="0 0 320 172" role="img" aria-label="${fmt(tot)} von ${fmt(S.goal.k)} Kilokalorien"><defs><clipPath id="cp"><path d="M22 28H298C296 96 246 150 160 150S24 96 22 28Z"/></clipPath></defs><path d="M110 150h100l-9 18H119Z" fill="#fff"/><path d="M10 20H310C308 106 252 160 160 160S12 106 10 20Z" fill="#fff"/><g clip-path="url(#cp)"><rect width="320" height="160" fill="#f1ead3"/>${out}</g><rect x="4" y="14" width="312" height="15" rx="7.5" fill="#fff" stroke="#e8d9a6"/></svg>`}
+ const L=S.log[D]||[],tot=sum(D).k,scale=Math.max(S.goal.k,tot)||1,top=58,H=128,bot=186;let y=bot,out='';
+ const wave=(y,c)=>`<path class="wave" d="M-10 ${y}${Array.from({length:6},()=>'q20-5 40 0t40 0').join('')}V200H-10Z" fill="${c}"/>`,parts=[];
+ MEALS.forEach((n,i)=>{const k=L.filter(e=>e.m===i).reduce((a,e)=>a+val(e,'k'),0);if(!k)return;const h=k/scale*H;y-=h;parts.push([y,h,n,i])});
+ parts.reverse().forEach(([y,h,n,i])=>{out+=wave(y,COL[i])});
+ out+=parts.map(([y,h,n,i])=>h>22?`<text x="170" y="${y+h/2+7}" text-anchor="middle" font-size="14" font-weight="650" fill="${i===2?'#fff':'#43202f'}">${n}</text>`:'').join('');
+ const keys=[...new Set(L.map(e=>artKey(e.n)))].slice(-5),hw=136*Math.sqrt(Math.max(.05,1-((y-top)/H)**2)),sz=Math.min(66,hw*1.75/Math.max(2,keys.length));
+ const tops=keys.map((k,i)=>{const x=170+(keys.length>1?(i/(keys.length-1)*2-1)*(hw*.86-sz/2):0);return `<g class="bob" style="animation-delay:-${i*1.3}s"><g transform="translate(${x-sz/2} ${y-sz*.66}) rotate(${[-14,9,-5,12,-10][i]} ${sz/2} ${sz/2}) scale(${sz/48})">${ART[k]}</g></g>`}).join('');
+ const shape='M30 50H310C310 128 258 186 170 186S30 128 30 50Z';
+ return `<svg id="bowl" viewBox="0 0 340 212" role="img" aria-label="${fmt(tot)} von ${fmt(S.goal.k)} Kilokalorien"><defs><clipPath id="cp"><path d="${shape}"/></clipPath></defs><ellipse cx="170" cy="203" rx="92" ry="7" fill="#8c2f4f" opacity=".16"/><path d="M128 184h84l-7 18h-70Z" fill="#fff" opacity=".85"/><path d="${shape}" fill="#fff" opacity=".42"/>${tops}<g clip-path="url(#cp)">${out}<path d="M50 62c4 46 26 80 56 98" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".5"/></g><path d="${shape}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`}
 
 // ---------- Ansichten ----------
 const ICON={heute:'<path d="M3 11h18a9 9 0 0 1-18 0ZM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',training:'<path d="M6.5 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>',verlauf:'<path d="M4 4v16h16M8 15l4-5 3 3 5-7"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 const NAME={heute:'Heute',training:'Training',verlauf:'Verlauf',mehr:'Mehr'};
 function render(){
  $('#app').innerHTML={heute:vHeute,training:vTraining,verlauf:vVerlauf,mehr:vMehr}[tab]();
- $('#nav').innerHTML=Object.keys(NAME).map(k=>`<button data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${NAME[k]}</button>`).join('')}
-const dayNav=()=>`<div class="row"><button data-a="day" data-v="-1" aria-label="Tag zurück">‹</button><h2 class="g" style="text-align:center">${D===today()?'Heute':D===add(today(),-1)?'Gestern':short(D)}</h2><button data-a="day" data-v="1" aria-label="Tag vor" ${D>=today()?'disabled style="opacity:.25"':''}>›</button></div>`;
+ const nb=Object.keys(NAME).map(k=>`<button data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${NAME[k]}</button>`);nb.splice(2,0,'<button class="plus" data-a="search" aria-label="Essen eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');$('#nav').innerHTML=nb.join('')}
+const dayNav=()=>`<div class="row"><button data-a="day" data-v="-1" aria-label="Tag zurück">‹</button><h2 class="g" style="text-align:center">${D===today()?'Heute':D===add(today(),-1)?'Gestern':short(D)}</h2><button data-a="day" data-v="1" aria-label="Tag vor" ${D>=today()?'disabled style="opacity:.25"':''}>›</button></div><div class="strip">${WD.map((w,i)=>{const d=add(D,i-wd(D)),on=S.log[d]?.length||S.wo[d]?.done;return `<button data-a="goto" data-v="${d}" class="${on?'on':''}" ${d===D?'aria-current="date"':''} ${d>today()?'disabled':''}>${w}<b>${day(d).getDate()}</b><i></i></button>`}).join('')}</div>`;
 
 function vHeute(){
  const t=sum(D),left=S.goal.k-t.k,L=S.log[D]||[],fav=S.foods.filter(f=>f.fav),W=S.wo[D],ty=type(W?.t||S.plan[wd(D)]);
  return `<div class="top">${dayNav()}${bowl()}
  <div class="big"><b>${fmt(Math.abs(left))}</b>${left>=0?'kcal übrig':'kcal über dem Tagesziel'}</div>
  <p class="mut" style="text-align:center">${fmt(t.k)} von ${fmt(S.goal.k)} kcal gegessen</p>
- <div class="row" style="margin-top:14px"><b class="g">Protein</b><span class="num">${fmt(t.p)} von ${fmt(S.goal.p)} g</span></div><div class="bar"><i style="width:${Math.min(100,t.p/(S.goal.p||1)*100)}%"></i></div>
- <p class="mut" style="margin-top:8px">Kohlenhydrate ${fmt(t.c)} g, Fett ${fmt(t.f)} g</p></div>
+ <div class="mac"><div>Protein<b>${fmt(t.p)} g</b>von ${fmt(S.goal.p)} g<div class="bar" style="padding:0"><i style="width:${Math.min(100,t.p/(S.goal.p||1)*100)}%"></i></div></div><div>Carbs<b>${fmt(t.c)} g</b>Kohlenhydrate</div><div>Fett<b>${fmt(t.f)} g</b>gesamt</div></div></div>
  <section><div class="two"><button class="pri" data-a="scan">Barcode scannen</button><button data-a="search">Essen suchen</button></div></section>
- <section><h2>Schnell eintragen</h2><div class="quick">${S.meals.map(m=>`<button data-a="meal" data-v="${esc(m.id)}"><b>${esc(m.n)}</b><span class="mut">Mahlzeit, ${fmt(m.it.reduce((a,e)=>a+val(e,'k'),0))} kcal</span></button>`).join('')}${fav.map(f=>`<button data-a="gram" data-v="${esc(f.id)}"><b>${esc(f.n)}</b><span class="mut">zuletzt ${amount(f,f.last||100)}</span></button>`).join('')}</div></section>
- <section><h2>Gegessen</h2>${L.length?MEALS.map((n,i)=>{const M=L.filter(e=>e.m===i);return M.length?`<div class="row" style="margin-top:10px"><h3 class="g">${n}</h3><button class="quiet" data-a="saveMeal" data-v="${i}">Als Mahlzeit merken</button></div><div class="list">${M.map(e=>`<button class="item" data-a="edit" data-v="${esc(e.id)}"><span class="g">${esc(e.n)}<br><span class="mut">${amount(food(e.fid),e.g)}, ${fmt(val(e,'p'))} g Protein</span></span><b>${fmt(val(e,'k'))} kcal</b></button>`).join('')}</div>`:''}).join(''):'<p class="mut">Noch nichts eingetragen. Tippe oben auf ein Lebensmittel.</p>'}</section>
- <section><h2>Dein Tag</h2><button class="item" data-a="tab" data-v="training" style="border-block:1px solid var(--line)"><span class="g">Training<br><span class="mut">${esc(ty.n)}</span></span><b>${W?.done?'Erledigt':'Öffnen'}</b></button>
+ <section><h2>Schnell eintragen</h2><div class="quick">${S.meals.map(m=>`<button data-a="meal" data-v="${esc(m.id)}">${art('bowl')}<b>${esc(m.n)}</b><span class="mut">Mahlzeit, ${fmt(m.it.reduce((a,e)=>a+val(e,'k'),0))} kcal</span></button>`).join('')}${fav.map(f=>`<button data-a="gram" data-v="${esc(f.id)}">${art(f.n)}<b>${esc(f.n)}</b><span class="mut">zuletzt ${amount(f,f.last||100)}</span></button>`).join('')}</div></section>
+ <section><h2>Gegessen</h2>${L.length?MEALS.map((n,i)=>{const M=L.filter(e=>e.m===i);return M.length?`<div class="row" style="margin-top:10px"><h3 class="g">${n}</h3><button class="quiet" data-a="saveMeal" data-v="${i}">Als Mahlzeit merken</button></div><div class="list">${M.map(e=>`<button class="item" data-a="edit" data-v="${esc(e.id)}">${art(e.n)}<span class="g">${esc(e.n)}<br><span class="mut">${amount(food(e.fid),e.g)}, ${fmt(val(e,'p'))} g Protein</span></span><b>${fmt(val(e,'k'))} kcal</b></button>`).join('')}</div>`:''}).join(''):'<p class="mut">Noch nichts eingetragen. Tippe oben auf ein Lebensmittel.</p>'}</section>
+ <section><h2>Dein Tag</h2><div class="list"><button class="item" data-a="tab" data-v="training"><span class="g">Training<br><span class="mut">${esc(ty.n)}</span></span><b>${W?.done?'Erledigt':'Öffnen'}</b></button></div>
  <div class="two" style="margin-top:14px"><label>Schritte<input id="steps" inputmode="numeric" placeholder="Ziel ${fmt(S.goal.s)}" value="${S.steps[D]||''}" data-c="steps"></label><label>Gewicht (kg)<input id="kg" inputmode="decimal" placeholder="optional" value="${inp(S.kg[D])}" data-c="kg"></label></div></section>`}
 
 function vTraining(){
  const W=S.wo[D]||{},ty=type(W.t||S.plan[wd(D)]),own=Object.keys(W.s||{}).filter(x=>!ty.ex.includes(x)&&S.ex[x]&&W.s[x].some(valid));
- return `<div class="top">${dayNav()}<h1 style="margin-top:10px">${esc(ty.n)}</h1><p style="margin-top:6px">${W.done?'Erledigt. Stark!':ty.ex.length?'Gewicht und Wiederholungen eintragen. Der Haken übernimmt die grauen Werte vom letzten Mal.':'Heute gibt es nichts zu loggen, nur abhaken.'}</p></div>
+ return `<div class="top">${dayNav()}<div class="hero"><div><h1>${esc(ty.n)}</h1><p style="margin-top:10px">${W.done?'Erledigt. Stark!':ty.ex.length?'Gewicht und Wiederholungen eintragen. Der Haken übernimmt die grauen Werte vom letzten Mal.':'Heute gibt es nichts zu loggen, nur abhaken.'}</p></div>${move(ty)}</div></div>
  <section><label>Etwas anderes trainiert?<select id="wtype" data-c="wtype">${S.types.map(t=>`<option value="${esc(t.id)}" ${t===ty?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label></section>
  <section>${[...ty.ex,...own].filter(x=>S.ex[x]).map(x=>exCard(x,W)).join('')}
  <div style="display:grid;gap:10px;margin-top:18px"><button class="${W.done?'':'pri'} wide" data-a="done">${W.done?'Doch nicht erledigt':'Training erledigt'}</button><button class="wide" data-a="editType" data-v="${esc(ty.id)}">Übungen für „${esc(ty.n)}“ ändern</button></div></section>`}
@@ -102,11 +128,11 @@ function line(pts,unit){ // pts: [{d,v}]
  if(pts.length<2)return `<p class="mut">Ab zwei Einträgen siehst du hier eine Kurve.</p>`;
  const W=600,H=170,t=pts.map(p=>+day(p.d)),v=pts.map(p=>p.v);let a=Math.min(...v),b=Math.max(...v);const pad=Math.max((b-a)*.15,.5);a-=pad;b+=pad;
  const X=i=>14+(t[i]-t[0])/(t[t.length-1]-t[0])*(W-28),Y=x=>24+(b-x)/(b-a)*(H-56),n=v.length-1;
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Von ${fmt(v[0],1)} auf ${fmt(v[n],1)} ${unit}"><polyline points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}" fill="none" stroke="var(--rasp)" stroke-width="4" stroke-linejoin="round"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="5" fill="var(--rasp)"/>`).join('')}<g fill="var(--ink)" font-size="24"><text x="4" y="${H-4}">${short(pts[0].d)}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${short(pts[n].d)}</text></g></svg><p class="mut">${fmt(v[0],1)} → <b>${fmt(v[n],1)} ${unit}</b></p>`}
+ return `<div class="panel" style="margin:12px 0"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Von ${fmt(v[0],1)} auf ${fmt(v[n],1)} ${unit}"><polyline points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}" fill="none" stroke="var(--rasp)" stroke-width="4" stroke-linejoin="round"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="5" fill="var(--rasp)"/>`).join('')}<g fill="var(--ink)" font-size="24"><text x="4" y="${H-4}">${short(pts[0].d)}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${short(pts[n].d)}</text></g></svg><p class="mut">${fmt(v[0],1)} → <b>${fmt(v[n],1)} ${unit}</b></p></div>`}
 function vVerlauf(){
  const mon=add(today(),-wd(today())-7*week),ds=WD.map((_,i)=>add(mon,i)),T=ds.map(sum),on=ds.map((d,i)=>d<today()&&T[i].k>0),n=on.filter(Boolean).length;
  const av=k=>n?T.reduce((a,t,i)=>a+(on[i]?t[k]:0),0)/n:0,k=av('k'),p=av('p');
- const bars=(key,goal,cls)=>{const m=Math.max(goal,...T.map(t=>t[key]))*1.08||1;return `<div class="days"><span class="goal" style="bottom:calc(22px + (100% - 44px)*${goal/m})"></span>${T.map((t,i)=>`<div><span class="mut num" style="font-size:13px;position:relative;z-index:1;background:var(--bg)">${t[key]?fmt(t[key]):''}</span><i class="${cls}" style="height:calc((100% - 44px)*${t[key]/m});flex:none"></i><span style="line-height:22px">${WD[i]}</span></div>`).join('')}</div>`};
+ const bars=(key,goal,cls)=>{const m=Math.max(goal,...T.map(t=>t[key]))*1.08||1;return `<div class="days panel" style="padding:0 14px"><span class="goal" style="bottom:calc(22px + (100% - 44px)*${goal/m})"></span>${T.map((t,i)=>`<div><span class="mut num" style="font-size:13px;position:relative;z-index:1;background:var(--bg)">${t[key]?fmt(t[key]):''}</span><i class="${cls}" style="height:calc((100% - 44px)*${t[key]/m});flex:none"></i><span style="line-height:22px">${WD[i]}</span></div>`).join('')}</div>`};
  const planned=ds.filter(d=>!type(S.plan[wd(d)]).rest).length,done=ds.filter(d=>S.wo[d]?.done&&!type(S.wo[d].t||S.plan[wd(d)]).rest).length;
  const end=ds[6],notes=[],flat=[];
  if(n){notes.push(`Im Schnitt ${fmt(k)} kcal und ${fmt(p)} g Protein an ${n} ${n===1?'Tag':'Tagen'}.`);if(p<S.goal.p*.9)notes.push(`Beim Protein fehlen dir im Schnitt ${fmt(S.goal.p-p)} g pro Tag.`);else notes.push('Dein Proteinziel hast du im Schnitt so gut wie erreicht.')}
@@ -158,7 +184,7 @@ function gramUpd(){const g=gramVal(),f=ctx.f;$('#glab').textContent=ctx.unit?`An
  document.querySelectorAll('#useg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===ctx.unit));document.querySelectorAll('#mseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===ctx.m))}
 
 function listHtml(q){q=q.trim().toLowerCase();const L=S.foods.filter(f=>f.n.toLowerCase().includes(q)).sort((a,b)=>(b.fav||0)-(a.fav||0)||a.n.localeCompare(b.n,'de'));
- return L.length?L.map(f=>`<button class="item" data-a="${ctx.pick}" data-v="${esc(f.id)}"><span class="g">${esc(f.n)}<br><span class="mut">${fmt(f.p,1)} g Protein pro 100 g</span></span><b>${fmt(f.k)} kcal</b></button>`).join(''):'<p class="mut" style="padding:14px 0">Nicht dabei. Scanne die Packung oder lege es neu an.</p>'}
+ return L.length?L.map(f=>`<button class="item" data-a="${ctx.pick}" data-v="${esc(f.id)}">${art(f.n)}<span class="g">${esc(f.n)}<br><span class="mut">${fmt(f.p,1)} g Protein pro 100 g</span></span><b>${fmt(f.k)} kcal</b></button>`).join(''):'<p class="mut" style="padding:14px 0">Nicht dabei. Scanne die Packung oder lege es neu an.</p>'}
 function searchSheet(pick,title){ctx={k:'search',pick};open(`${head(title)}<input id="q" type="search" placeholder="Suchen" aria-label="Lebensmittel suchen" autocomplete="off"><div class="two"><button data-a="scan">Barcode scannen</button><button data-a="foodNew">Neu anlegen</button></div><div class="list" id="res">${listHtml('')}</div>`)}
 
 function foodSheet(f,msg=''){
@@ -224,7 +250,7 @@ async function lookup(code){
 const wo=()=>{const w=S.wo[D]??={t:S.plan[wd(D)],s:{}};w.s??={};return w};
 const setAt=(x,i)=>{const a=wo().s[x]??=[];while(a.length<=i)a.push({w:0,r:0});return a[i]};
 const A={
- tab(v){tab=v;render();scrollTo(0,0)},day(v){const n=add(D,+v);if(n<=today())D=n;render()},week(v){week=Math.max(0,week+ +v);render()},close,
+ tab(v){tab=v;render();scrollTo(0,0)},day(v){const n=add(D,+v);if(n<=today())D=n;render()},goto(v){D=v;render()},week(v){week=Math.max(0,week+ +v);render()},close,
  scan:scanSheet,search(){searchSheet('gram','Was hast du gegessen?')},foods(){searchSheet('foodEdit','Meine Lebensmittel')},
  gram(v){gramSheet(food(v))},unit(v){const g=gramVal();ctx.unit=v==='1';$('#g').value=inp(ctx.unit?g/ctx.u.g:g);gramUpd()},mealSel(v){ctx.m=+v;gramUpd()},
  gramSave(){const g=gramVal();if(!g||g>5000)return toast('Bitte eine Menge eingeben');if(ctx.e){ctx.e.g=g;ctx.e.m=ctx.m}else(S.log[D]??=[]).push(entry(ctx.f,g,ctx.m));const f=food(ctx.f.id);if(f)f.last=g;save();close()},

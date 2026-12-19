@@ -1,6 +1,6 @@
 // Offline-Speicher: zeigt sofort die gespeicherte Version und holt im Hintergrund die neue.
-const C='bowl-v1', F=['./','index.html','app.js','scanner.js','scanner.wasm','manifest.webmanifest','icon-180.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+const C='bowl-v2', F=['./','index.html','app.js','scanner.js','scanner.wasm','manifest.webmanifest','serif.woff2','sans.woff2','icon-180.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bowl-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

@@ -7,3 +7,5 @@ Essen und Training tracken, direkt vom Homebildschirm. Kostenlos, ohne Konto, of
 Alle Einträge bleiben auf dem Gerät und landen nicht in diesem Repository.
 
 Produktdaten: [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Barcode-Erkennung: `scanner.js` und `scanner.wasm` aus [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.9 (MIT).
+
+Schriften: Instrument Serif und Figtree (SIL Open Font License 1.1).
