@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.7';
+const APPV='2026-12-23.8';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -132,20 +132,35 @@ function starterSheet(){ctx={k:'starter',sel:S.starter||''};open(`<h2 class="obh
 const STAGE=['Ei','Frisch geschlüpft','Neugierig','Neugierig','Stark','Stark','Glänzend','Glänzend','Champion','Champion mit Krone','Champion mit Krone','Legende'];
 function water(){const ml=S.water[D]||0,g=S.goal.w,n=Math.max(8,Math.ceil(g/250));
  return `<div class="row wat"><svg class="mv" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C17 15 10 22 10 30a14 14 0 0 0 28 0c0-8-7-15-14-25Z" fill="#7cc0e8"/><path d="M17 31c0 4 3 7 6 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg><span class="g">Wasser<br><span class="mut">${fmt(ml/1000,2)} von ${fmt(g/1000,1)} l</span><span class="cups">${Array.from({length:n},(_,i)=>`<i class="${i<ml/250-.01?'on':''}"></i>`).join('')}</span></span><button class="add" data-a="drink" data-v="-250" aria-label="Glas entfernen">−</button><button class="add" data-a="drink" data-v="250" aria-label="Glas Wasser hinzufügen">+</button></div>`}
+// ---------- Mini-Film bei Level-Aufstieg ----------
+let celebrating=false;
+function checkLevel(){if(celebrating||dlg.open||!S.setup||!S.starter)return;const l=petLv(petXp()).l;if(S.pet.seen==null){S.pet.seen=l;save();return}if(l>S.pet.seen)celebrate(S.pet.seen,l)}
+const MSG={2:'ist geschlüpft!',3:'ist gewachsen!',4:'wird stärker!',5:'ist gewachsen!',6:'leuchtet jetzt!',7:'ist gewachsen!',8:'wird noch stärker!',9:'trägt jetzt eine Krone!',10:'ist ein echter Champion!',11:'ist gewachsen!',12:'ist eine Legende!'};
+function celebrate(from,to,replay){celebrating=true;const s=STARTERS[S.starter],k=S.starter,hatch=from<2&&to>=2,n=esc(S.pet.n);
+ if(!replay){S.pet.seen=to;save()}
+ const conf=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${[s.c[1],'#ffd15c','#ff8fab','#8cc4f2','#a9d07a'][i%5]};animation-delay:${2+(i%7)*.12}s;--x:${((i*53)%60)-30}px;--r:${(i*97)%360}deg"></i>`).join('');
+ const egg=`<svg class="egg" viewBox="0 0 120 140" aria-hidden="true"><defs><clipPath id="ct"><path d="M0 0H120V70L104 62 90 74 76 60 60 72 44 58 30 72 16 60 0 70Z"/></clipPath><clipPath id="cb"><path d="M0 140H120V70L104 62 90 74 76 60 60 72 44 58 30 72 16 60 0 70Z"/></clipPath></defs>
+  <g class="eb" clip-path="url(#cb)"><path d="M60 8C34 8 18 50 18 82c0 28 18 48 42 48s42-20 42-48C102 50 86 8 60 8Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="3"/><g fill="${s.c[1]}"><circle cx="40" cy="96" r="8"/><circle cx="80" cy="104" r="6"/></g></g>
+  <g class="et" clip-path="url(#ct)"><path d="M60 8C34 8 18 50 18 82c0 28 18 48 42 48s42-20 42-48C102 50 86 8 60 8Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="3"/><g fill="${s.c[1]}"><circle cx="44" cy="40" r="8"/><circle cx="74" cy="30" r="6"/><circle cx="80" cy="56" r="7"/></g></g>
+  <path class="crack" d="M16 60 30 72 44 58 60 72 76 60 90 74 104 62" stroke="${s.c[0]}" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const el=document.createElement('div');el.id='cel';el.className='cel '+(hatch?'hatch':'grow');el.setAttribute('role','dialog');el.setAttribute('aria-label','Level erreicht');
+ el.innerHTML=`<div class="conf">${conf}</div><div class="stage" style="--c:${s.c[1]}"><div class="rays"></div>${hatch?egg:''}<img class="born" src="pets/${k}.png" alt="${n}"></div>
+  <p class="lv">Level ${to} erreicht</p><h2 class="obh">Yay! ${n} ${MSG[to]||'ist gewachsen!'}</h2><p class="mut">${to===12?'Du bist richtig dran geblieben. Stark!':`Noch ${fmt(LV[to]-petXp())} Punkte bis Level ${to+1}.`}</p><button class="pri" data-a="celClose">Weiter</button>`;
+ document.body.append(el);setTimeout(()=>el.querySelector('button').focus(),2600);navigator.vibrate?.([30,40,30])}
 function petCard(){const x=petXp(),L=petLv(x),pts=dayPts(today()),got=pts.reduce((a,p)=>a+p[1],0),happy=got>0;
  return `<section><button class="petcard" data-a="pet">${petSvg(L.l,happy)}<span class="g"><b>${esc(S.pet.n)}</b><span class="mut">Level ${L.l}${L.l===1?' · schlüpft bald':''}</span><span class="bar"><i style="width:${L.pct}%"></i></span><span class="mut">Heute +${got} von 60 Punkten</span></span></button></section>`}
 function petSheet(){const x=petXp(),L=petLv(x),pts=dayPts(today());ctx={k:'pet'};
  open(`${head(esc(S.pet.n))}<div style="text-align:center">${petSvg(L.l,true,1)}<p><b>Level ${L.l}</b> · ${STAGE[L.l-1]} · ${fmt(x)} Punkte${L.to?`<br><span class="mut">Noch ${fmt(L.to-x)} Punkte bis Level ${L.l+1}</span>`:''}</p></div>
  <h3>So wächst ${esc(S.pet.n)} heute</h3><div class="list">${pts.map(([n,g,m])=>`<div class="row" style="padding:10px 0"><span class="chk${g?' on':''}">${g?'✓':''}</span><span class="g">${n}</span><b class="num">+${m}</b></div>`).join('')}</div>
  <p class="mut">${esc(S.pet.n)} wächst, wenn du dranbleibst: eintragen, trinken, Protein, Bewegung. Weniger essen bringt keine Punkte, und ${esc(S.pet.n)} wird nie traurig, wenn du mal einen Tag aussetzt.</p>
- ${fld('petn','Name',S.pet.n,'')}<button data-a="starterAgain">Anderen Begleiter wählen</button><button class="pri wide" data-a="petSave">Speichern</button>`)}
+ ${fld('petn','Name',S.pet.n,'')}<button data-a="starterAgain">Anderen Begleiter wählen</button><button class="pri wide" data-a="petSave">Speichern</button>${petLv(petXp()).l>=2?'<button data-a="replayHatch">Schlüpfen nochmal ansehen</button>':''}`)}
 
 // ---------- Ansichten ----------
 const ICON={heute:'<path d="M3 11h18a9 9 0 0 1-18 0ZM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',training:'<path d="M6.5 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>',verlauf:'<path d="M4 4v16h16M8 15l4-5 3 3 5-7"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
 const NAME={heute:'Heute',training:'Training',verlauf:'Verlauf',mehr:'Mehr'};
 function render(){
  $('#app').innerHTML={heute:vHeute,training:vTraining,verlauf:vVerlauf,mehr:vMehr}[tab]();
- const nb=Object.keys(NAME).map(k=>`<button data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${NAME[k]}</button>`);nb.splice(2,0,'<button class="plus" data-a="search" aria-label="Essen eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');$('#nav').innerHTML=nb.join('')}
+ const nb=Object.keys(NAME).map(k=>`<button data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${NAME[k]}</button>`);nb.splice(2,0,'<button class="plus" data-a="search" aria-label="Essen eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');$('#nav').innerHTML=nb.join('');setTimeout(checkLevel,250)}
 const dayNav=()=>`<div class="row"><button data-a="day" data-v="-1" aria-label="Tag zurück">‹</button><h2 class="g" style="text-align:center">${D===today()?'Heute':D===add(today(),-1)?'Gestern':short(D)}</h2><button data-a="day" data-v="1" aria-label="Tag vor" ${D>=today()?'disabled style="opacity:.25"':''}>›</button></div><div class="strip">${WD.map((w,i)=>{const d=add(D,i-wd(D)),on=S.log[d]?.length||S.wo[d]?.done;return `<button data-a="goto" data-v="${d}" class="${on?'on':''}" ${d===D?'aria-current="date"':''} ${d>today()?'disabled':''}>${w}<b>${day(d).getDate()}</b><i></i></button>`}).join('')}</div>`;
 
 function vHeute(){
@@ -405,9 +420,11 @@ const A={
  wStart(){const w=wo();w.t0=Date.now();save();render();toast('Los geht’s! Die Uhr läuft.')},
  durEdit(){const w=wo(),m=w.t0&&w.t1?Math.round((w.t1-w.t0)/6e4):'';ctx={k:'dur'};open(`${head('Dauer des Trainings')}${fld('dmin','Minuten',m,'numeric','placeholder="z. B. 60"')}<button class="pri wide" data-a="durSave">Speichern</button>`)},
  durSave(){const m=Math.round(num($('#dmin').value));if(!m||m>600)return toast('Bitte Minuten zwischen 1 und 600 eingeben');const w=wo();w.t1||=Date.now();w.t0=w.t1-m*6e4;save();close()},
+ celClose(){$('#cel')?.remove();celebrating=false;render()},
+ replayHatch(){close();setTimeout(()=>celebrate(1,2,true),300)},
  pet(_,b){const p=b?.querySelector('.idle');if(p){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop');setTimeout(petSheet,380)}else petSheet()},starterAgain(){starterSheet()},
  pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
- starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
+ starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;S.pet.seen=petLv(petXp()).l;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
  drink(v){const before=S.water[D]||0,ml=Math.max(0,before+ +v);if(ml)S.water[D]=ml;else delete S.water[D];save();keep(render);if(before<S.goal.w&&ml>=S.goal.w)toast(`Trinkziel geschafft! ${S.pet.n} freut sich`)},
  favRow(v,b){const f=mine(food(v));f.fav=f.fav?0:1;save();b.setAttribute('aria-pressed',!!f.fav);b.setAttribute('aria-label',f.fav?'Aus Favoriten entfernen':'Zu Favoriten');if(ctx.cat==='Favoriten'&&!$('#q').value.trim())listUpd()},
  remind(){remindSheet()},

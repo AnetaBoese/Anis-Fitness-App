@@ -108,6 +108,22 @@ section>h2{margin-bottom:10px}.lbl{font-size:13px;letter-spacing:0}
 .idle.hop{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes hop{0%{scale:1.06 .92}40%{scale:.95 1.08;translate:0 -16%}70%{scale:1.03 .97;translate:0 0}100%{scale:1 1}}
 .starters [aria-pressed=true] img{animation:breathe 1.2s ease-in-out infinite alternate;transform-origin:50% 92%}
+.cel{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px;overflow:hidden;animation:fadein .3s}
+.cel .stage{position:relative;width:240px;height:240px;margin-bottom:8px}.cel .stage>*{position:absolute;inset:0;margin:auto}
+.cel .egg{width:150px;height:175px;animation:wobble .9s ease-in-out 3}.cel .et{transform-origin:60px 70px;animation:lid .7s cubic-bezier(.3,0,.6,1) 2.1s forwards}.cel .eb{animation:fadeout .4s ease 2.4s forwards}.cel .crack{opacity:0;animation:fadein .2s 1.4s forwards,fadeout .2s 2.1s forwards}
+.cel .born{width:220px;height:220px;object-fit:contain;opacity:0;scale:.3;animation:pop .7s cubic-bezier(.3,1.7,.5,1) 2.2s forwards,breathe 2.6s ease-in-out 3s infinite alternate;transform-origin:50% 90%}
+.cel.grow .born{opacity:1;scale:.72;animation:grow 1s cubic-bezier(.3,1.6,.5,1) 1.1s forwards,breathe 2.6s ease-in-out 2.2s infinite alternate;filter:drop-shadow(0 0 0 transparent)}
+.cel .rays{width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--c) 0,transparent 62%);opacity:0;animation:flash 1.2s ease-out 2s forwards}.cel.grow .rays{animation-delay:.9s}
+.cel .lv,.cel h2,.cel .mut,.cel button{opacity:0;animation:fadein .5s 2.6s forwards}.cel.grow .lv,.cel.grow h2,.cel.grow .mut,.cel.grow button{animation-delay:1.6s}
+.cel .lv{font-weight:800;color:var(--rasp);letter-spacing:.02em}.cel h2{max-width:340px}.cel button{min-width:200px;margin-top:10px}
+.cel .conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:0;animation:fall 2.6s ease-in forwards}.cel.grow .conf i{animation-delay:1.1s!important}
+@keyframes wobble{0%,100%{rotate:0deg}20%{rotate:-9deg}40%{rotate:8deg}60%{rotate:-6deg}80%{rotate:4deg}}
+@keyframes lid{to{translate:30px -110px;rotate:40deg;opacity:0}}
+@keyframes pop{to{opacity:1;scale:1}}@keyframes grow{0%{scale:.72}60%{scale:1.12}100%{scale:1}}
+@keyframes flash{0%{opacity:0;scale:.3}30%{opacity:.9}100%{opacity:0;scale:1.4}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{to{opacity:0}}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),110vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.cel .egg{display:none}.cel .born,.cel .lv,.cel h2,.cel .mut,.cel button{opacity:1!important;scale:1!important}.cel .conf{display:none}}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
