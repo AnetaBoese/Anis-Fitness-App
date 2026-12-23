@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.5';
+const APPV='2026-12-23.6';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -126,7 +126,7 @@ const CROWN='<svg class="crown" viewBox="0 0 60 30" aria-hidden="true"><path d="
 function petSvg(lv,happy,big){const k=S.starter||'berry',s=STARTERS[k];
  if(lv===1)return `<svg class="pet${big?' big':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="#2c2a33" opacity=".1"/><g class="bob"><path d="M60 16C38 16 26 50 26 72c0 22 15 34 34 34s34-12 34-34C94 50 82 16 60 16Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="2.500" opacity=".95"/><g fill="${s.c[1]}"><circle cx="46" cy="50" r="7"/><circle cx="72" cy="40" r="5"/><circle cx="74" cy="78" r="8"/><circle cx="44" cy="86" r="5"/></g><path d="M48 62l6 6 6-8 6 7" stroke="${s.c[0]}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></g></svg>`;
  const sc=Math.min(1,.7+lv*.03);
- return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})${happy?'':' ;filter:saturate(.75)'}">${lv>=9?CROWN:''}</span>`}
+ return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})">${lv>=9?CROWN:''}</span>`}
 function starterGrid(sel){return `<div class="starters">${Object.entries(STARTERS).map(([k,s])=>`<button data-a="pickStarter" data-v="${k}" aria-pressed="${sel===k}" style="--t:${s.tint};--c:${s.c[0]}"><img src="pets/${k}.png" alt="${s.n}"><b>${s.n}</b><span>${s.t}</span></button>`).join('')}</div>`}
 function starterSheet(){ctx={k:'starter',sel:S.starter||''};open(`<h2 class="obh">Wähle deinen Begleiter!</h2><p class="mut">Er wächst mit dir, je länger du dabei bist. Deine Wahl bestimmt auch die Farbe der App.</p>${starterGrid(ctx.sel)}<button class="pri wide" data-a="starterGo">Auswählen</button>`)}
 const STAGE=['Ei','Frisch geschlüpft','Neugierig','Neugierig','Stark','Stark','Glänzend','Glänzend','Champion','Champion mit Krone','Champion mit Krone','Legende'];
