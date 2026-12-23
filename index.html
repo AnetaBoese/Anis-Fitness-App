@@ -124,6 +124,16 @@ section>h2{margin-bottom:10px}.lbl{font-size:13px;letter-spacing:0}
 @keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{to{opacity:0}}
 @keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),110vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.cel .egg{display:none}.cel .born,.cel .lv,.cel h2,.cel .mut,.cel button{opacity:1!important;scale:1!important}.cel .conf{display:none}}
+.pa{display:block;position:relative;width:100%;height:100%;transform-origin:50% 90%}.pa img{width:100%;height:100%;object-fit:contain}.pa .acc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.items,.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.items>*,.album>*{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--soft);border:2px solid transparent;text-align:center;font:inherit;color:inherit;min-height:0}
+.items b,.album b{font-size:13px;line-height:1.2}.items .mut,.album .mut{font-size:11.500px;line-height:1.25}
+.items .ic{font-size:26px;line-height:1.2}.items [aria-pressed=true],.album [aria-pressed=true]{border-color:var(--rasp);background:var(--card)}
+.items .lock{opacity:.75}.items .lock .ic{filter:grayscale(1);opacity:.5}.items .bar{width:80%;margin-top:4px}
+.album img{width:64px;height:64px;object-fit:contain}.album>*{background:var(--t,var(--soft))}.album .sil{filter:brightness(0);opacity:.18}
+.album .q{width:64px;height:64px;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--mut);opacity:.5}
+@media(prefers-color-scheme:dark){.album>*{background:var(--soft)}.album .sil{filter:brightness(0) invert(1);opacity:.15}}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>

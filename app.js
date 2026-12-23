@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.8';
+const APPV='2026-12-23.9';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -36,7 +36,7 @@ function applyTpl(k){const T=TPL[k];S.types=[...T.t.map(([n,l])=>({id:slug(n),n,
 let S;
 const okData=o=>o&&o.v===1&&Array.isArray(o.foods)&&Array.isArray(o.types)&&Array.isArray(o.meals)&&Array.isArray(o.plan)&&o.plan.length===7&&['goal','log','steps','kg','wo','ex'].every(k=>o[k]&&typeof o[k]==='object');
 try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):fresh();if(!okData(S)){localStorage.setItem(KEY+'-defekt',raw);S=fresh()}}catch{S=fresh()}
-function fill(){S.water??={};S.pet??={n:''};S.goal.w??=2000;if(S.starter&&(!S.pet.n||S.pet.n==='Mochi'))S.pet.n=STARTERS[S.starter].n}
+function fill(){S.water??={};S.pet??={n:''};if(S.starter)S.pet.first??=S.starter;S.goal.w??=2000;if(S.starter&&(!S.pet.n||S.pet.n==='Mochi'))S.pet.n=STARTERS[S.starter].n}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{toast('Speichern nicht möglich: Speicher voll oder privater Modus');return false}}
 let tab='heute',D=today(),seen=today(),week=0,exSel='';
 let tt;function toast(t){const e=$('#toast');e.textContent=t;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch{}},2600)}
@@ -126,7 +126,48 @@ const CROWN='<svg class="crown" viewBox="0 0 60 30" aria-hidden="true"><path d="
 function petSvg(lv,happy,big){const k=S.starter||'berry',s=STARTERS[k];
  if(lv===1)return `<svg class="pet${big?' big':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="#2c2a33" opacity=".1"/><g class="bob"><path d="M60 16C38 16 26 50 26 72c0 22 15 34 34 34s34-12 34-34C94 50 82 16 60 16Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="2.500" opacity=".95"/><g fill="${s.c[1]}"><circle cx="46" cy="50" r="7"/><circle cx="72" cy="40" r="5"/><circle cx="74" cy="78" r="8"/><circle cx="44" cy="86" r="5"/></g><path d="M48 62l6 6 6-8 6 7" stroke="${s.c[0]}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></g></svg>`;
  const sc=Math.min(1,.7+lv*.03);
- return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><span class="idle"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})"></span>${lv>=9?CROWN:''}</span>`}
+ return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><span class="idle"><span class="pa" style="transform:scale(${sc})">${petArt(k)}</span></span>${lv>=9?CROWN:''}</span>`}
+// ---------- Accessoires & Album ----------
+const ANC={avy:{e:[148,117,61,11],n:[150,152,118,8]},berry:{e:[98,145,57,10],n:[118,190,95,8]},nami:{e:[101,135,67,8],n:[112,178,92,6]},bana:{e:[136,127,57,3],n:[140,184,80,3]}};
+const starPts=(cx,cy,r)=>Array.from({length:10},(_,i)=>{const a=Math.PI/5*i-Math.PI/2,q=i%2?r*.45:r;return (cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)}).join(' ');
+const ITEMS=[
+ {id:'brille',n:'Sonnenbrille',art:'eine',ic:'🕶️',how:'aktive Tage',goal:7,v:t=>t.act},
+ {id:'flasche',n:'Trinkflasche',art:'eine',ic:'💧',how:'Tage Trinkziel',goal:7,v:t=>t.water},
+ {id:'hantel',n:'Mini-Hantel',art:'eine',ic:'🏋️',how:'Trainings erledigt',goal:10,v:t=>t.tr},
+ {id:'medaille',n:'Rekord-Medaille',art:'eine',ic:'🏅',how:'Rekord ★ aufgestellt',goal:1,v:t=>t.pr},
+ {id:'schal',n:'Winterschal',art:'einen',ic:'🧣',how:'Aktiver Tag im Dez. oder Jan.',goal:1,v:t=>t.winter}];
+const DRAW={
+ brille:(A)=>{const[x,y,d,r]=A.e;return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${d/58})"><path d="M-14 -4q14-8 28 0" stroke="#2c2a33" stroke-width="4" fill="none"/><rect x="-46" y="-13" width="34" height="25" rx="11" fill="#2c2a33"/><rect x="12" y="-13" width="34" height="25" rx="11" fill="#2c2a33"/><path d="M-39-5h9M19-5h9" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>`},
+ schal:(A)=>{const[x,y,w,r]=A.n,h=w/2;return `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M${h*.35} 2l-2 46h20l-2-46Z" fill="#c9455a"/><path d="M${h*.35+2} 48v6M${h*.35+8} 48v6M${h*.35+14} 48v6" stroke="#c9455a" stroke-width="3" stroke-linecap="round"/><rect x="${-h}" y="-11" width="${w}" height="22" rx="11" fill="#e2566a"/><path d="M${-h/2} -11v22M0 -11v22M${h/2} -11v22" stroke="#fff" stroke-width="5" opacity=".55"/></g>`},
+ medaille:(A)=>{const[x,y]=A.n;return `<g transform="translate(${x} ${y})"><path d="M-14 0 0 30 14 0" stroke="#2f74b8" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cy="40" r="14" fill="#ffd15c" stroke="#d49a12" stroke-width="3"/><polygon points="${starPts(0,40,8)}" fill="#fff4c9"/></g>`},
+ flasche:()=>`<g transform="translate(28 244) rotate(-6)"><rect x="-6" y="-14" width="12" height="10" rx="2" fill="#2f74b8"/><rect x="-15" y="-6" width="30" height="66" rx="11" fill="#8cc4f2" stroke="#2f74b8" stroke-width="3"/><rect x="-13.500" y="20" width="27" height="14" fill="#fff" opacity=".7"/><path d="M-7 4v42" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></g>`,
+ hantel:()=>`<g transform="translate(248 300) rotate(-8)"><rect x="-34" y="-4" width="68" height="8" rx="4" fill="#8e8794"/><rect x="-46" y="-17" width="15" height="34" rx="5" fill="#2c2a33"/><rect x="31" y="-17" width="15" height="34" rx="5" fill="#2c2a33"/></g>`};
+function petArt(k,only){const A=ANC[k],w=only?[only]:wearing(),o=['flasche','hantel','medaille','schal','brille'].filter(i=>w.includes(i)).map(i=>DRAW[i](A)).join('');
+ return `<img src="pets/${k}.png" alt="">${o?`<svg class="acc" viewBox="0 0 320 320" aria-hidden="true">${o}</svg>`:''}`}
+function stats(){const ds=[...new Set([...Object.keys(S.log),...Object.keys(S.wo),...Object.keys(S.water),...Object.keys(S.steps)])].filter(d=>d<=today());
+ const act=ds.filter(d=>dayPts(d).reduce((a,p)=>a+p[1],0)>=20);let pr=0;const best={};
+ for(const d of Object.keys(S.wo).sort())for(const [x,L] of Object.entries(S.wo[d].s||{})){const m=Math.max(0,...L.filter(valid).map(s=>s.w||0));if(m>0){if(best[x]!=null&&m>best[x])pr++;best[x]=Math.max(best[x]??0,m)}}
+ return{act:act.length,water:ds.filter(d=>(S.water[d]||0)>=S.goal.w).length,tr:Object.values(S.wo).filter(w=>w.done&&w.t!=='ruhe').length,pr,winter:act.some(d=>/-(12|01)-/.test(d))?1:0}}
+const owned=t=>ITEMS.filter(i=>i.v(t)>=i.goal).map(i=>i.id);
+const wearing=()=>(S.pet.wear||[]).filter(i=>(S.pet.got||[]).includes('i:'+i));
+const PETAT=[30,60,100];
+function album(t){const first=S.pet.first||S.starter,others=Object.keys(STARTERS).filter(k=>k!==first);
+ return [{k:first,at:0},...others.map((k,i)=>({k,at:PETAT[i]}))].map(p=>({...p,open:t.act>=p.at}))}
+function newUnlock(){if(!S.starter||petLv(petXp()).l<2)return null;S.pet.got??=[];const t=stats();
+ const it=owned(t).find(i=>!S.pet.got.includes('i:'+i));if(it)return{i:ITEMS.find(x=>x.id===it)};
+ const p=album(t).find(p=>p.open&&p.at&&!S.pet.got.includes('p:'+p.k));return p?{p:p.k}:null}
+function celebrateUnlock(u){celebrating=true;const k=S.starter,n=esc(S.pet.n);
+ if(u.i){S.pet.got.push('i:'+u.i.id);S.pet.wear=[...new Set([...(S.pet.wear||[]),u.i.id])]}else S.pet.got.push('p:'+u.p);save();
+ const s=STARTERS[u.p||k],stage=u.i?`<div class="born pa">${petArt(k,u.i.id)}</div>`:`<img class="born" src="pets/${u.p}.png" alt="">`;
+ const conf=Array.from({length:22},(_,i)=>`<i style="left:${(i*37)%100}%;background:${[s.c[1],'#ffd15c','#ff8fab','#8cc4f2','#a9d07a'][i%5]};animation-delay:${(i%7)*.12}s;--x:${((i*53)%60)-30}px;--r:${(i*97)%360}deg"></i>`).join('');
+ const el=document.createElement('div');el.id='cel';el.className='cel grow';el.setAttribute('role','dialog');el.setAttribute('aria-label','Freigeschaltet');
+ el.innerHTML=`<div class="conf">${conf}</div><div class="stage" style="--c:${s.c[1]}"><div class="rays"></div>${stage}</div><p class="lv">Neu freigeschaltet</p>`+(u.i?`<h2 class="obh">Yay! ${n} hat jetzt ${u.i.art} ${u.i.n}!</h2><p class="mut">Du findest sie unter „Outfit“, wenn du auf ${n} tippst.</p>`:`<h2 class="obh">Ein neuer Begleiter! ${s.n} ist geschlüpft!</h2><p class="mut">${s.n} wartet jetzt in deinem Album. Tippe auf ${n}, um zu wechseln.</p>`)+`<button class="pri" data-a="celClose">Weiter</button>`;
+ document.body.append(el);setTimeout(()=>el.querySelector('button').focus(),1700);navigator.vibrate?.([30,40,30])}
+function outfitHtml(t){return `<h3>Outfit</h3><div class="items">${ITEMS.map(i=>{const got=(S.pet.got||[]).includes('i:'+i.id),on=wearing().includes(i.id),v=Math.min(i.v(t),i.goal);
+ return got?`<button data-a="wear" data-v="${i.id}" aria-pressed="${on}"><span class="ic">${i.ic}</span><b>${i.n}</b><span class="mut">${on?'trägt es':'ablegen'}</span></button>`:`<div class="lock"><span class="ic">${i.ic}</span><b>${i.n}</b><span class="mut">${i.goal>1?`${v}/${i.goal} `:''}${i.how}</span><span class="bar"><i style="width:${v/i.goal*100}%"></i></span></div>`}).join('')}</div>`}
+function albumHtml(t){return `<h3>Album</h3><div class="album">${album(t).map(p=>{const s=STARTERS[p.k],act=p.k===S.starter;
+ return p.open?`<button data-a="usePet" data-v="${p.k}" aria-pressed="${act}" style="--t:${s.tint}"><img src="pets/${p.k}.png" alt=""><b>${act?esc(S.pet.n):s.n}</b><span class="mut">${act?'Dein Begleiter':'Wechseln'}</span></button>`:`<div class="lock" style="--t:${s.tint}"><img class="sil" src="pets/${p.k}.png" alt=""><b>???</b><span class="mut">${Math.min(t.act,p.at)}/${p.at} aktive Tage</span></div>`}).join('')}
+ ${[150,200].map(n=>`<div class="lock"><span class="q">?</span><b>Geheim</b><span class="mut">ab ${n} aktiven Tagen</span></div>`).join('')}</div><p class="mut">Ein aktiver Tag ist ein Tag mit mindestens 20 Punkten. Du hast ${t.act}. Pausen sind erlaubt, es geht nichts verloren.</p>`}
 function starterGrid(sel){return `<div class="starters">${Object.entries(STARTERS).map(([k,s])=>`<button data-a="pickStarter" data-v="${k}" aria-pressed="${sel===k}" style="--t:${s.tint};--c:${s.c[0]}"><img src="pets/${k}.png" alt="${s.n}"><b>${s.n}</b><span>${s.t}</span></button>`).join('')}</div>`}
 function starterSheet(){ctx={k:'starter',sel:S.starter||''};open(`<h2 class="obh">Wähle deinen Begleiter!</h2><p class="mut">Er wächst mit dir, je länger du dabei bist. Deine Wahl bestimmt auch die Farbe der App.</p>${starterGrid(ctx.sel)}<button class="pri wide" data-a="starterGo">Auswählen</button>`)}
 const STAGE=['Ei','Frisch geschlüpft','Neugierig','Neugierig','Stark','Stark','Glänzend','Glänzend','Champion','Champion mit Krone','Champion mit Krone','Legende'];
@@ -134,7 +175,7 @@ function water(){const ml=S.water[D]||0,g=S.goal.w,n=Math.max(8,Math.ceil(g/250)
  return `<div class="row wat"><svg class="mv" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C17 15 10 22 10 30a14 14 0 0 0 28 0c0-8-7-15-14-25Z" fill="#7cc0e8"/><path d="M17 31c0 4 3 7 6 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg><span class="g">Wasser<br><span class="mut">${fmt(ml/1000,2)} von ${fmt(g/1000,1)} l</span><span class="cups">${Array.from({length:n},(_,i)=>`<i class="${i<ml/250-.01?'on':''}"></i>`).join('')}</span></span><button class="add" data-a="drink" data-v="-250" aria-label="Glas entfernen">−</button><button class="add" data-a="drink" data-v="250" aria-label="Glas Wasser hinzufügen">+</button></div>`}
 // ---------- Mini-Film bei Level-Aufstieg ----------
 let celebrating=false;
-function checkLevel(){if(celebrating||dlg.open||!S.setup||!S.starter)return;const l=petLv(petXp()).l;if(S.pet.seen==null){S.pet.seen=l;save();return}if(l>S.pet.seen)celebrate(S.pet.seen,l)}
+function checkLevel(){if(celebrating||dlg.open||!S.setup||!S.starter)return;const l=petLv(petXp()).l;if(S.pet.seen==null){S.pet.seen=l;save();return}if(l>S.pet.seen)return celebrate(S.pet.seen,l);const u=newUnlock();if(u)celebrateUnlock(u)}
 const MSG={2:'ist geschlüpft!',3:'ist gewachsen!',4:'wird stärker!',5:'ist gewachsen!',6:'leuchtet jetzt!',7:'ist gewachsen!',8:'wird noch stärker!',9:'trägt jetzt eine Krone!',10:'ist ein echter Champion!',11:'ist gewachsen!',12:'ist eine Legende!'};
 function celebrate(from,to,replay){celebrating=true;const s=STARTERS[S.starter],k=S.starter,hatch=from<2&&to>=2,n=esc(S.pet.n);
  if(!replay){S.pet.seen=to;save()}
@@ -153,7 +194,7 @@ function petSheet(){const x=petXp(),L=petLv(x),pts=dayPts(today());ctx={k:'pet'}
  open(`${head(esc(S.pet.n))}<div style="text-align:center">${petSvg(L.l,true,1)}<p><b>Level ${L.l}</b> · ${STAGE[L.l-1]} · ${fmt(x)} Punkte${L.to?`<br><span class="mut">Noch ${fmt(L.to-x)} Punkte bis Level ${L.l+1}</span>`:''}</p></div>
  <h3>So wächst ${esc(S.pet.n)} heute</h3><div class="list">${pts.map(([n,g,m])=>`<div class="row" style="padding:10px 0"><span class="chk${g?' on':''}">${g?'✓':''}</span><span class="g">${n}</span><b class="num">+${m}</b></div>`).join('')}</div>
  <p class="mut">${esc(S.pet.n)} wächst, wenn du dranbleibst: eintragen, trinken, Protein, Bewegung. Weniger essen bringt keine Punkte, und ${esc(S.pet.n)} wird nie traurig, wenn du mal einen Tag aussetzt.</p>
- ${fld('petn','Name',S.pet.n,'')}<button data-a="starterAgain">Anderen Begleiter wählen</button><button class="pri wide" data-a="petSave">Speichern</button>${petLv(petXp()).l>=2?'<button data-a="replayHatch">Schlüpfen nochmal ansehen</button>':''}`)}
+ ${L.l>=2?outfitHtml(stats())+albumHtml(stats()):''}${fld('petn','Name',S.pet.n,'')}${L.l<=2?'<button data-a="starterAgain">Anderen Begleiter wählen</button>':''}<button class="pri wide" data-a="petSave">Speichern</button>${petLv(petXp()).l>=2?'<button data-a="replayHatch">Schlüpfen nochmal ansehen</button>':''}`)}
 
 // ---------- Ansichten ----------
 const ICON={heute:'<path d="M3 11h18a9 9 0 0 1-18 0ZM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',training:'<path d="M6.5 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>',verlauf:'<path d="M4 4v16h16M8 15l4-5 3 3 5-7"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
@@ -420,11 +461,13 @@ const A={
  wStart(){const w=wo();w.t0=Date.now();save();render();toast('Los geht’s! Die Uhr läuft.')},
  durEdit(){const w=wo(),m=w.t0&&w.t1?Math.round((w.t1-w.t0)/6e4):'';ctx={k:'dur'};open(`${head('Dauer des Trainings')}${fld('dmin','Minuten',m,'numeric','placeholder="z. B. 60"')}<button class="pri wide" data-a="durSave">Speichern</button>`)},
  durSave(){const m=Math.round(num($('#dmin').value));if(!m||m>600)return toast('Bitte Minuten zwischen 1 und 600 eingeben');const w=wo();w.t1||=Date.now();w.t0=w.t1-m*6e4;save();close()},
+ wear(_,b){const v=b.dataset.v,w=new Set(S.pet.wear||[]);w.has(v)?w.delete(v):w.add(v);S.pet.wear=[...w];save();petSheet()},
+ usePet(_,b){const k=b.dataset.v;if(k===S.starter)return;S.pet.names={...S.pet.names,[S.starter]:S.pet.n};S.pet.first??=S.starter;S.starter=k;S.pet.n=S.pet.names[k]||STARTERS[k].n;save();accent();petSheet();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},
  celClose(){$('#cel')?.remove();celebrating=false;render()},
  replayHatch(){close();setTimeout(()=>celebrate(1,2,true),300)},
  pet(_,b){const p=b?.querySelector('.idle');if(p){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop');setTimeout(petSheet,380)}else petSheet()},starterAgain(){starterSheet()},
  pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
- starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;S.pet.seen=petLv(petXp()).l;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
+ starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;S.pet.first=ctx.sel;S.pet.seen=petLv(petXp()).l;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
  drink(v){const before=S.water[D]||0,ml=Math.max(0,before+ +v);if(ml)S.water[D]=ml;else delete S.water[D];save();keep(render);if(before<S.goal.w&&ml>=S.goal.w)toast(`Trinkziel geschafft! ${S.pet.n} freut sich`)},
  favRow(v,b){const f=mine(food(v));f.fav=f.fav?0:1;save();b.setAttribute('aria-pressed',!!f.fav);b.setAttribute('aria-label',f.fav?'Aus Favoriten entfernen':'Zu Favoriten');if(ctx.cat==='Favoriten'&&!$('#q').value.trim())listUpd()},
  remind(){remindSheet()},
