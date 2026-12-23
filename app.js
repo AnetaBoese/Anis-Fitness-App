@@ -161,17 +161,27 @@ function vHeute(){
 
 function vTraining(){
  const W=S.wo[D]||{},ty=type(W.t||S.plan[wd(D)]),own=Object.keys(W.s||{}).filter(x=>!ty.ex.includes(x)&&S.ex[x]&&W.s[x].some(valid));
- const xs=[...ty.ex,...own].filter(x=>S.ex[x]),fin=xs.filter(x=>(W.s?.[x]||[]).some(valid)).length;
+ const xs=(W.ex||[...ty.ex,...own]).filter(x=>S.ex[x]),fin=xs.filter(x=>(W.s?.[x]||[]).some(valid)).length;
  return `<div class="top tt">${dayNav()}<div class="row" style="margin-top:14px">${move(ty,1)}<div class="g"><h1>${esc(ty.n)}</h1><p class="mut">${W.done?'Erledigt. Stark!':xs.length?`${fin} von ${xs.length} Übungen`:'Heute nur abhaken'}</p></div></div>
  <label class="sel">Training<select id="wtype" data-c="wtype">${S.types.map(t=>`<option value="${esc(t.id)}" ${t===ty?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label></div>
- <section>${W.done&&xs.length?summary(W,xs):''}${xs.map(x=>exCard(x,W)).join('')}
+ <section>${W.done&&xs.length?summary(W,xs):''}${xs.map(x=>exCard(x,W)).join('')}${ty.rest?'':`<button class="addex wide" data-a="exPick">+ Übung für heute hinzufügen</button>${lastChips(ty,xs)}`}
  <div style="display:grid;gap:10px;margin-top:6px"><button class="${W.done?'':'pri'} wide" data-a="done">${W.done?'Doch nicht erledigt':'Training beenden'}</button><button class="quiet" data-a="editType" data-v="${esc(ty.id)}">Übungen ändern</button></div></section>`}
+function lastChips(ty,xs){const seen=[];for(const d of Object.keys(S.wo).filter(d=>d<D&&S.wo[d].t===ty.id).sort().reverse().slice(0,8))for(const x of Object.keys(S.wo[d].s||{}))if(S.ex[x]&&!xs.includes(x)&&!seen.includes(x)&&S.wo[d].s[x].some(valid))seen.push(x);
+ return seen.length?`<p class="lbl" style="margin-top:14px">Sonst bei ${esc(ty.n)} gemacht</p><div class="chips wrap">${seen.slice(0,10).map(x=>`<button data-a="exAddDay" data-v="${esc(x)}">+ ${esc(S.ex[x].n)}</button>`).join('')}</div>`:''}
+const dayList=()=>{const w=wo(),ty=type(w.t);if(!w.ex){const own=Object.keys(w.s||{}).filter(x=>!ty.ex.includes(x)&&S.ex[x]);w.ex=[...ty.ex,...own]}return w.ex};
+function exPickSheet(){ctx={k:'expick'};const have=dayList();
+ const own=Object.keys(S.ex).filter(x=>!have.includes(x)).map(x=>[x,S.ex[x].n]),ownN=new Set(own.map(o=>o[1]).concat(have.map(x=>S.ex[x]?.n)));
+ open(`${head('Übung hinzufügen')}<input id="exq" type="search" placeholder="Suchen, z. B. Kickbacks" aria-label="Übung suchen" autocomplete="off">
+ <div id="exres">${own.length?`<p class="lbl">Deine Übungen</p><div class="list">${own.sort((p,q)=>p[1].localeCompare(q[1],'de')).map(([x,n])=>`<button class="item" data-a="exAddDay" data-v="${esc(x)}" data-n="${esc(n)}"><span class="g">${esc(n)}</span><b>+</b></button>`).join('')}</div>`:''}
+ ${Object.entries(LIB).map(([g,l])=>{const f=l.filter(n=>!ownN.has(n));return f.length?`<p class="lbl" style="margin-top:12px">${g}</p><div class="list">${f.map(n=>`<button class="item" data-a="exAddDay" data-v="lib:${esc(n)}" data-n="${esc(n)}"><span class="g">${esc(n)}</span><b>+</b></button>`).join('')}</div>`:''}).join('')}</div>
+ <div class="two" style="align-items:end">${fld('exown','Eigene Übung','','','placeholder="Name eingeben"')}<button data-a="exAddNew">Hinzufügen</button></div>
+ <label class="row" style="font-size:15px;font-weight:500"><input type="checkbox" id="explan" style="width:24px;min-height:24px;margin:0;accent-color:var(--rasp)"> Auch fest in den Plan „${esc(type(wo().t).n)}“ übernehmen</label>`)}
 function exCard(x,W){
  const e=S.ex[x],h=history(x,D),last=h[h.length-1],pb=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0,cur=W.s?.[x]||[],n=Math.max(3,cur.length,last?last.s.length:0),okN=cur.filter(valid).length;
- return `<div class="ex${okN>=n?' fin':''}"><div class="row"><h3 class="g">${esc(e.n)}</h3><span class="mut num">${okN}/${n}</span></div>${last?`<p class="mut">Zuletzt ${short(last.d)}: ${last.s.map(s=>`${fmt(s.w,2)}×${s.r}`).join(' · ')}</p><p class="tip">${tip(x,last)}</p>`:`<p class="mut">Neu: ${e.lo}–${e.hi} saubere Wiederholungen</p>`}
+ return `<div class="ex${okN>=n?' fin':''}"><div class="row"><h3 class="g">${esc(e.n)}</h3><span class="mut num">${okN}/${n}</span><button class="xbtn" data-a="exDrop" data-v="${esc(x)}" aria-label="${esc(e.n)} heute weglassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${last?`<p class="mut">Zuletzt ${short(last.d)}: ${last.s.map(s=>`${fmt(s.w,2)}×${s.r}`).join(' · ')}</p><p class="tip">${tip(x,last)}</p>`:`<p class="mut">Neu: ${e.lo}–${e.hi} saubere Wiederholungen</p>`}
  <div class="set hd" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh.</span><span></span></div>
  ${Array.from({length:n},(_,i)=>{const c=cur[i]||{},p=last&&(last.s[i]||last.s[last.s.length-1]);return `<div class="set${valid(c)?' on':''}${valid(c)&&pb&&e1(c)>pb+.01?' pr':''}"><span class="mut">${i+1}</span><input id="w-${esc(x)}-${i}" aria-label="${esc(e.n)} Satz ${i+1} Kilogramm" inputmode="decimal" data-c="set" data-x="${esc(x)}" data-i="${i}" data-k="w" value="${valid(c)&&!c.w?'0':inp(c.w)}" placeholder="${p?fmt(p.w,2):''}"><input id="r-${esc(x)}-${i}" aria-label="${esc(e.n)} Satz ${i+1} Wiederholungen" inputmode="numeric" data-c="set" data-x="${esc(x)}" data-i="${i}" data-k="r" value="${c.r||''}" placeholder="${p?p.r:e.lo}"><button class="${valid(c)?'ok':''}" data-a="tick" data-x="${esc(x)}" data-i="${i}" aria-pressed="${!!valid(c)}" aria-label="Satz ${i+1} abhaken">✓</button></div>`}).join('')}
- <div class="row"><button class="quiet sm" data-a="addSet" data-x="${esc(x)}" data-i="${n}">+ Satz</button><input class="note g" aria-label="Notiz zu ${esc(e.n)}" placeholder="Notiz, z. B. Sitz Stufe 4" value="${esc(e.note||'')}" data-c="note" data-x="${esc(x)}"></div></div>`}
+ <div class="row">${last&&!okN?`<button class="same" data-a="sameAll" data-v="${esc(x)}">Alles wie letztes Mal ✓</button>`:''}<button class="quiet sm" data-a="addSet" data-x="${esc(x)}" data-i="${n}">+ Satz</button><input class="note g" aria-label="Notiz zu ${esc(e.n)}" placeholder="Notiz, z. B. Sitz Stufe 4" value="${esc(e.note||'')}" data-c="note" data-x="${esc(x)}"></div></div>`}
 function summary(W,xs){const s=xs.flatMap(x=>(W.s?.[x]||[]).filter(valid)),vol=s.reduce((a,b)=>a+b.w*b.r,0),pr=xs.filter(x=>{const h=history(x,D),pb=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0;return pb&&(W.s?.[x]||[]).some(c=>valid(c)&&e1(c)>pb+.01)}).length,min=W.t0&&W.t1?Math.max(1,Math.round((W.t1-W.t0)/6e4)):0;
  return `<div class="sumcard"><h3>Training abgeschlossen</h3><div class="kpi"><div><b>${min?min+' min':'–'}</b>Dauer</div><div><b>${s.length}</b>Sätze</div><div><b>${fmt(vol)} kg</b>bewegt</div><div><b>${pr}</b>${pr===1?'Rekord':'Rekorde'}</div></div></div>`}
 
@@ -308,7 +318,7 @@ const LIB={'Beine & Po':['Kniebeuge','Goblet Squat','Hack Squat','Beinpresse','H
  'Bauch':['Crunches','Plank (Sekunden als Wdh.)','Beinheben hängend','Russian Twist','Kabel-Crunch','Ab Wheel']};
 function typeSheet(t){ctx={k:'type',t};open(`${head('Übungen')}${fld('tn','Name',t.n,'')}<div class="list">${t.ex.filter(x=>S.ex[x]).map(x=>`<div class="row"><button class="item g" data-a="exEdit" data-v="${esc(x)}"><span class="g">${esc(S.ex[x].n)}<br><span class="mut">${S.ex[x].lo}–${S.ex[x].hi} Wdh., +${fmt(S.ex[x].step,2)} kg</span></span></button><button class="quiet" data-a="exOut" data-v="${esc(x)}">Entfernen</button></div>`).join('')}</div>
  <label>Übung hinzufügen<select id="exadd"><option value="">Aus der Liste wählen</option><optgroup label="Meine Übungen">${Object.keys(S.ex).filter(x=>!t.ex.includes(x)).map(x=>`<option value="${esc(x)}">${esc(S.ex[x].n)}</option>`).join('')}</optgroup>${Object.entries(LIB).map(([g,l])=>`<optgroup label="${g}">${l.filter(n=>!Object.values(S.ex).some(e=>e.n===n)).map(n=>`<option value="lib:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label>${fld('exnew','oder neue Übung','','','placeholder="z. B. Glute Kickbacks"')}
- <button data-a="exIn">Übung hinzufügen</button><button class="pri wide" data-a="typeSave">Fertig</button>`)}
+ <button data-a="exIn">Übung hinzufügen</button><button class="pri wide" data-a="typeSave">Fertig</button>${t.rest?'':`<button class="quiet" id="tdel" data-a="typeDel" style="color:#c0392b">Training löschen</button>`}`)}
 const POP=['skyr','avo','ei','hafer','db:Banane','db:Apfel','huhn','reis','db:Magerquark','korn','db:Vollkornbrot','db:Milch, 1,5 %','db:Naturjoghurt, 1,5 %','db:Erdbeeren','tofu','lachs','walnuss','db:Mandeln','db:Kaffee, schwarz','ingwer','db:Whey-Proteinpulver','db:Nudeln, gekocht','kart','db:Kichererbsen, Dose'];
 const ACT=[['Kaum Bewegung','Büro, kaum Sport',1.2],['Leicht aktiv','1–3× Sport pro Woche',1.375],['Aktiv','3–5× Sport pro Woche',1.55],['Sehr aktiv','6–7× Sport oder körperliche Arbeit',1.725]];
 const GOALS=[['ab','Abnehmen',-400],['halten','Gewicht halten',0],['auf','Muskeln aufbauen',250]];
@@ -383,6 +393,12 @@ const A={
  obGo(v){if(+v>0){const e=obRead();if(e)return toast(e);if(ob.step===5)return obFinish()}else obRead();ob.step=Math.max(0,ob.step+ +v);obSheet()},
  setup(){startOb()},resetAsk(){ctx={k:'reset'};open(`${head('Alles zurücksetzen?')}<p>Alle Einträge, Trainings, Rezepte und Einstellungen auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen. Sichere vorher ein Backup, wenn du etwas behalten willst.</p><button class="pri wide" data-a="resetGo">Alles löschen und neu starten</button>`)},
  resetGo(){S=fresh();fill();accent();save();close();tab='heute';D=today();render();startOb()},
+ exPick(){exPickSheet()},
+ exAddDay(v){let x=v;if(v.startsWith('lib:'))x=exId(v.slice(4));const l=dayList();if(!l.includes(x))l.push(x);if($('#explan')?.checked){const t=type(wo().t);if(!t.ex.includes(x))t.ex.push(x)}save();if(dlg.open)close();else keep(render);toast(`${S.ex[x].n} hinzugefügt`)},
+ exAddNew(){const n=$('#exown').value.trim();if(!n)return toast('Bitte einen Namen eingeben');A.exAddDay('lib:'+n)},
+ exDrop(v){const l=dayList(),w=wo(),had=(w.s?.[v]||[]).some(valid);if(had&&ctx.drop!==v){ctx.drop=v;return toast('Schon Sätze eingetragen. Zum Entfernen nochmal tippen.')}ctx.drop=null;w.ex=l.filter(x=>x!==v);if(w.s)delete w.s[v];save();keep(render)},
+ sameAll(v){const h=history(v,D),last=h[h.length-1];if(!last)return;const w=wo();w.s??={};w.s[v]=last.s.map(s=>({w:s.w,r:s.r}));w.t0??=Date.now();save();keep(render);restStart(S.restS||90);toast('Sätze übernommen. Ändere einfach, was heute anders war.')},
+ typeDel(){const t=ctx.t;if(ctx.delAsk!==t.id){ctx.delAsk=t.id;$('#tdel').textContent='Wirklich löschen? Nochmal tippen';return}S.types=S.types.filter(x=>x!==t);S.plan=S.plan.map(p=>p===t.id?'ruhe':p);save();close();toast(`„${t.n}“ gelöscht. Vergangene Trainings bleiben im Verlauf.`)},
  pet(){petSheet()},starterAgain(){starterSheet()},
  pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
  starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
@@ -424,12 +440,12 @@ const A={
 };
 function keep(fn){const y=scrollY;fn();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='g')gramUpd();if(t.id==='q')listUpd();
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='g')gramUpd();if(t.id==='q')listUpd();if(t.id==='exq'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#exres .item').forEach(b=>b.classList.toggle('hide',!!q&&!b.dataset.n.toLowerCase().includes(q)));document.querySelectorAll('#exres .lbl').forEach(l=>l.classList.toggle('hide',!!q))}
  if(t.dataset.c==='set'){const s=setAt(t.dataset.x,+t.dataset.i);s[t.dataset.k]=t.dataset.k==='r'?Math.round(num(t.value)):num(t.value);if(t.dataset.k==='r'&&s.r){const w=$(`#${CSS.escape(`w-${t.dataset.x}-${t.dataset.i}`)}`);if(!w.value&&w.placeholder){w.value=w.placeholder;s.w=num(w.value.replace(/\./g,''))}}const b=t.parentElement.querySelector('button');b.classList.toggle('ok',!!valid(s));b.setAttribute('aria-pressed',!!valid(s));save()}});
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
  if(c==='steps'||c==='kg'){const v=c==='steps'?Math.round(num(t.value.replace(/\./g,''))):num(t.value);if(c==='kg'&&v&&(v<25||v>300)){t.value=inp(S.kg[D]);return toast('Bitte das Gewicht prüfen')}if(v)S[c][D]=v;else delete S[c][D];save()}
  if(c==='note'){S.ex[t.dataset.x].note=t.value.trim();save()}
- if(c==='wtype'){wo().t=t.value;save();render()}
+ if(c==='wtype'){const w=wo();w.t=t.value;delete w.ex;save();render()}
  if(c==='plan'){S.plan[+t.dataset.i]=t.value;save()}
  if(c==='exsel'){exSel=t.value;keep(render)}
  if(c==='snap'&&t.files[0]){const m=$('#smsg');m.textContent='Barcode wird gelesen …';try{const r=await(await zxing()).readBarcodes(t.files[0],OPT);if(r[0]?.isValid)lookup(r[0].text);else m.textContent='Kein Barcode erkannt. Geh näher ran oder tippe die Nummer ein.'}catch{m.textContent='Das Foto ließ sich nicht lesen. Tippe die Nummer ein.'}t.value=''}
