@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.6';
+const APPV='2026-12-23.7';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -126,7 +126,7 @@ const CROWN='<svg class="crown" viewBox="0 0 60 30" aria-hidden="true"><path d="
 function petSvg(lv,happy,big){const k=S.starter||'berry',s=STARTERS[k];
  if(lv===1)return `<svg class="pet${big?' big':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="#2c2a33" opacity=".1"/><g class="bob"><path d="M60 16C38 16 26 50 26 72c0 22 15 34 34 34s34-12 34-34C94 50 82 16 60 16Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="2.500" opacity=".95"/><g fill="${s.c[1]}"><circle cx="46" cy="50" r="7"/><circle cx="72" cy="40" r="5"/><circle cx="74" cy="78" r="8"/><circle cx="44" cy="86" r="5"/></g><path d="M48 62l6 6 6-8 6 7" stroke="${s.c[0]}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></g></svg>`;
  const sc=Math.min(1,.7+lv*.03);
- return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})">${lv>=9?CROWN:''}</span>`}
+ return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><span class="idle"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})"></span>${lv>=9?CROWN:''}</span>`}
 function starterGrid(sel){return `<div class="starters">${Object.entries(STARTERS).map(([k,s])=>`<button data-a="pickStarter" data-v="${k}" aria-pressed="${sel===k}" style="--t:${s.tint};--c:${s.c[0]}"><img src="pets/${k}.png" alt="${s.n}"><b>${s.n}</b><span>${s.t}</span></button>`).join('')}</div>`}
 function starterSheet(){ctx={k:'starter',sel:S.starter||''};open(`<h2 class="obh">Wähle deinen Begleiter!</h2><p class="mut">Er wächst mit dir, je länger du dabei bist. Deine Wahl bestimmt auch die Farbe der App.</p>${starterGrid(ctx.sel)}<button class="pri wide" data-a="starterGo">Auswählen</button>`)}
 const STAGE=['Ei','Frisch geschlüpft','Neugierig','Neugierig','Stark','Stark','Glänzend','Glänzend','Champion','Champion mit Krone','Champion mit Krone','Legende'];
@@ -405,7 +405,7 @@ const A={
  wStart(){const w=wo();w.t0=Date.now();save();render();toast('Los geht’s! Die Uhr läuft.')},
  durEdit(){const w=wo(),m=w.t0&&w.t1?Math.round((w.t1-w.t0)/6e4):'';ctx={k:'dur'};open(`${head('Dauer des Trainings')}${fld('dmin','Minuten',m,'numeric','placeholder="z. B. 60"')}<button class="pri wide" data-a="durSave">Speichern</button>`)},
  durSave(){const m=Math.round(num($('#dmin').value));if(!m||m>600)return toast('Bitte Minuten zwischen 1 und 600 eingeben');const w=wo();w.t1||=Date.now();w.t0=w.t1-m*6e4;save();close()},
- pet(){petSheet()},starterAgain(){starterSheet()},
+ pet(_,b){const p=b?.querySelector('.idle');if(p){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop');setTimeout(petSheet,380)}else petSheet()},starterAgain(){starterSheet()},
  pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
  starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
  drink(v){const before=S.water[D]||0,ml=Math.max(0,before+ +v);if(ml)S.water[D]=ml;else delete S.water[D];save();keep(render);if(before<S.goal.w&&ml>=S.goal.w)toast(`Trinkziel geschafft! ${S.pet.n} freut sich`)},

@@ -101,6 +101,13 @@ section>h2{margin-bottom:10px}.lbl{font-size:13px;letter-spacing:0}
 .same{width:100%;margin-top:8px;background:var(--soft);color:var(--rasp);font-weight:650;min-height:42px}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:99px;text-decoration:none;font-weight:650}.trash svg{stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .startbtn{margin-top:12px;background:var(--rasp);color:var(--onrasp);font-weight:700;width:100%}.kdur{background:none;color:inherit;padding:0;min-height:0;text-align:left;font:inherit;font-size:12px;font-weight:400}.kdur b{display:block;font-size:17px;font-weight:700}
+.idle{display:block;width:100%;height:100%;transform-origin:50% 92%;animation:breathe 2.6s ease-in-out infinite alternate,sway 5.2s ease-in-out infinite}
+.petcard:nth-of-type(n) .idle{animation-delay:-.8s,-1.3s}
+@keyframes breathe{from{scale:1 1}to{scale:.985 1.035}}
+@keyframes sway{0%,100%{rotate:-2deg;translate:0 0}50%{rotate:2deg;translate:0 -3px}}
+.idle.hop{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{0%{scale:1.06 .92}40%{scale:.95 1.08;translate:0 -16%}70%{scale:1.03 .97;translate:0 0}100%{scale:1 1}}
+.starters [aria-pressed=true] img{animation:breathe 1.2s ease-in-out infinite alternate;transform-origin:50% 92%}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
