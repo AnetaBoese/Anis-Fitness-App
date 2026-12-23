@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.4';
+const APPV='2026-12-23.5';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -51,7 +51,7 @@ const entry=(f,g,m)=>({id:uid(),fid:f.id,n:f.n,g,m,k:f.k,p:f.p,c:f.c,f:f.f});
 const amount=(f,g)=>f&&f.u&&Math.abs(g/f.u.g-Math.round(g/f.u.g*2)/2)<.01?`${fmt(g/f.u.g,1)} ${f.u.n}`:`${fmt(g)} g`;
 const nowMeal=()=>{const h=new Date().getHours();return h<11?0:h<15?1:h>=17&&h<22?2:3};
 const type=id=>S.types.find(t=>t.id===id)||S.types[0];
-const valid=s=>s&&s.r>0;
+const valid=s=>s&&s.r>0&&!s.o; // o = eingetippt, aber noch nicht abgehakt
 const e1=s=>s.w*(1+s.r/30);
 function history(x,before){return Object.keys(S.wo).filter(d=>(!before||d<before)&&(S.wo[d].s?.[x]||[]).some(valid)).sort().map(d=>({d,s:S.wo[d].s[x].filter(valid)}))}
 const best=s=>s.reduce((a,b)=>e1(b)>e1(a)?b:a);
@@ -429,9 +429,9 @@ const A={
  codeGo(){lookup($('#code').value)},snap(){$('#snapf').click()},
  recipe(){recipeSheet()},rAdd(){rKeep();const f=food(ctx.r.sel),g=num($('#rg')?.value);if(!f||!g)return toast('Bitte die Menge eingeben');ctx.r.it.push({n:f.n,g,k:f.k,p:f.p,c:f.c,f:f.f});ctx.r.sel='';recipeSheet(ctx.r)},rDel(v){rKeep();ctx.r.it.splice(+v,1);recipeSheet(ctx.r)},
  rSave(){rKeep();const R=ctx.r;if(!R.n.trim()||!R.it.length)return toast('Name und Zutaten fehlen noch');const s=R.it.reduce((a,i)=>a+i.g,0),t=num(R.tot)||s,q=num(R.por),f={id:uid(),n:R.n.trim(),fav:1,u:q?{n:'Portion',g:t/q}:undefined};for(const k of'kpcf')f[k]=R.it.reduce((a,i)=>a+i[k]*i.g,0)/t;S.foods.push(f);draft=null;save();close();toast('Rezept gespeichert, du findest es unter „Heute“')},
- tick(_,b){const x=b.dataset.x,i=+b.dataset.i,s=setAt(x,i);if(valid(s)){s.r=0}else{const w=$(`[data-c=set][data-x="${CSS.escape(x)}"][data-i="${i}"][data-k=w]`),r=$(`[data-c=set][data-x="${CSS.escape(x)}"][data-i="${i}"][data-k=r]`);s.w=num(w.value||w.placeholder.replace(/\./g,''));s.r=Math.round(num(r.value||r.placeholder));if(valid(s)){restStart(S.restS||90);const w=wo();w.t0??=Date.now();const h=history(x,D),pb=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0;if(pb&&e1(s)>pb+.01)toast(`Neuer Rekord bei ${S.ex[x].n}!`)}}save();keep(render)},
+ tick(_,b){const x=b.dataset.x,i=+b.dataset.i,s=setAt(x,i);if(valid(s)){s.o=1}else{delete s.o;const w=$(`[data-c=set][data-x="${CSS.escape(x)}"][data-i="${i}"][data-k=w]`),r=$(`[data-c=set][data-x="${CSS.escape(x)}"][data-i="${i}"][data-k=r]`);s.w=num(w.value||w.placeholder.replace(/\./g,''));s.r=Math.round(num(r.value||r.placeholder));if(valid(s)){restStart(S.restS||90);const w=wo();w.t0??=Date.now();const h=history(x,D),pb=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0;if(pb&&e1(s)>pb+.01)toast(`Neuer Rekord bei ${S.ex[x].n}!`)}}save();keep(render)},
  addSet(_,b){setAt(b.dataset.x,+b.dataset.i);save();keep(render)},
- done(){const w=wo();w.done=!w.done;if(w.done)w.t1=Date.now();save();render();if(w.done)scrollTo(0,0)},
+ done(){const w=wo();w.done=!w.done;if(w.done)for(const x in w.s||{})for(const s of w.s[x])if(s.o&&s.r>0)delete s.o;if(w.done)w.t1=Date.now();save();render();if(w.done)scrollTo(0,0)},
  editType(v){typeSheet(S.types.find(t=>t.id===v))},newType(){const t={id:uid(),n:'Neues Training',ex:[]};S.types.push(t);save();typeSheet(t)},
  exOut(v){ctx.t.n=$('#tn').value.trim()||ctx.t.n;ctx.t.ex=ctx.t.ex.filter(x=>x!==v);save();typeSheet(ctx.t)},
  exIn(){const t=ctx.t,n=$('#exnew').value.trim();let x=$('#exadd').value;if(x.startsWith('lib:')){const ln=x.slice(4);x=uid();S.ex[x]=/curl|seitheben|frontheben|face|butterfly|kickback|abdukt|addukt|waden|crunch|beinstreck|beinbeug/i.test(ln)?EX(ln,10,15,2.5):EX(ln)}if(n){x=uid();S.ex[x]=EX(n)}if(!x)return toast('Wähle eine Übung oder gib eine neue ein');t.n=$('#tn').value.trim()||t.n;if(!t.ex.includes(x))t.ex.push(x);save();typeSheet(t)},
@@ -447,7 +447,7 @@ const A={
 function keep(fn){const y=scrollY;fn();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='g')gramUpd();if(t.id==='q')listUpd();if(t.id==='exq'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#exres .item').forEach(b=>b.classList.toggle('hide',!!q&&!b.dataset.n.toLowerCase().includes(q)));document.querySelectorAll('#exres .lbl').forEach(l=>l.classList.toggle('hide',!!q))}
- if(t.dataset.c==='set'){const s=setAt(t.dataset.x,+t.dataset.i);wo().t0??=Date.now();s[t.dataset.k]=t.dataset.k==='r'?Math.round(num(t.value)):num(t.value);if(t.dataset.k==='r'&&s.r){const w=$(`#${CSS.escape(`w-${t.dataset.x}-${t.dataset.i}`)}`);if(!w.value&&w.placeholder){w.value=w.placeholder;s.w=num(w.value.replace(/\./g,''))}}const b=t.parentElement.querySelector('button');b.classList.toggle('ok',!!valid(s));b.setAttribute('aria-pressed',!!valid(s));save()}});
+ if(t.dataset.c==='set'){const s=setAt(t.dataset.x,+t.dataset.i);wo().t0??=Date.now();s.o=1;s[t.dataset.k]=t.dataset.k==='r'?Math.round(num(t.value)):num(t.value);if(t.dataset.k==='r'&&s.r){const w=$(`#${CSS.escape(`w-${t.dataset.x}-${t.dataset.i}`)}`);if(!w.value&&w.placeholder){w.value=w.placeholder;s.w=num(w.value.replace(/\./g,''))}}const b=t.parentElement.querySelector('button');b.classList.toggle('ok',!!valid(s));b.setAttribute('aria-pressed',!!valid(s));save()}});
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
  if(c==='steps'||c==='kg'){const v=c==='steps'?Math.round(num(t.value.replace(/\./g,''))):num(t.value);if(c==='kg'&&v&&(v<25||v>300)){t.value=inp(S.kg[D]);return toast('Bitte das Gewicht prüfen')}if(v)S[c][D]=v;else delete S[c][D];save()}
  if(c==='note'){S.ex[t.dataset.x].note=t.value.trim();save()}
