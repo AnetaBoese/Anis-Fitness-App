@@ -2,7 +2,7 @@
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
-const $=s=>document.querySelector(s), KEY='meine-bowl-v1';
+const $=s=>document.querySelector(s), KEY='meine-bowl-v2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=s=>{const n=parseFloat(String(s??'').replace(',','.'));return Number.isFinite(n)&&n>=0?n:0};
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('de-DE',{maximumFractionDigits:d});
@@ -20,21 +20,18 @@ const COL=['#ffae88','#a9c188','#b5446b','#ffd277'];
 // ---------- Startdaten ----------
 const F=(id,n,k,p,c,f,fav,last,u)=>({id,n,k,p,c,f,fav,last,u,typ:1});
 const EX=(n,lo=8,hi=12,step=2.5)=>({n,lo,hi,step});
-function fresh(){return{v:1,setup:0,goal:{k:2000,p:80,s:10000},
- foods:[
-  F('skyr','Skyr natur',65,11,4,.2,1,250),F('avo','Avocado',170,2,2,16,1,80),
-  F('ei','Ei',155,13,1,11,1,58,{n:'Stück',g:58}),F('korn','Körniger Frischkäse',100,12.5,3,4,1,200),
-  F('ingwer','Ingwer-Shot',45,.3,10,0,1,60,{n:'Shot',g:60}),
-  F('hafer','Haferflocken',372,13.5,59,7,0,50),F('banane','Banane',93,1,20,.3,0,120),
-  F('walnuss','Walnüsse',690,15,11,65,0,20),F('para','Paranüsse',675,14,4,67,0,5,{n:'Stück',g:5}),
-  F('oel','Olivenöl',900,0,0,100,0,10,{n:'EL',g:12}),F('reis','Reis, gekocht',130,2.7,28,.3,0,180),
-  F('quinoa','Quinoa, gekocht',120,4.4,19,1.9,0,180),F('kart','Kartoffeln, gekocht',75,2,15,.1,0,250),
-  F('tofu','Tofu natur',140,14,2,8.5,0,150),F('lachs','Lachsfilet, roh',200,20,0,13,0,130),F('huhn','Hähnchenbrust ohne Haut, roh',110,23,0,2,0,150)],
- meals:[],log:{},steps:{},kg:{},wo:{},backup:'',
- ex:{hip:EX('Hip Thrust',8,12,5),press:EX('Beinpresse',8,12,5),rdl:EX('Rumänisches Kreuzheben'),split:EX('Bulgarian Split Squat'),abd:EX('Abduktoren',12,15,2.5),
-  lat:EX('Latzug'),row:EX('Rudern am Kabel'),face:EX('Face Pulls',12,15),schulter:EX('Schulterdrücken'),biz:EX('Bizepscurls',8,12,1),triz:EX('Trizepsdrücken')},
- types:[{id:'pil',n:'Pilates',ex:[]},{id:'bein',n:'Beine & Po',ex:['hip','press','rdl','split','abd']},{id:'ruecken',n:'Oberkörper: Rücken',ex:['lat','row','face','schulter']},{id:'sauna',n:'Ruhetag & Sauna',ex:[],rest:1},{id:'arme',n:'Rücken & Arme',ex:['lat','row','biz','triz']},{id:'ruhe',n:'Ruhetag',ex:[],rest:1}],
- plan:['pil','bein','ruecken','sauna','bein','arme','ruhe']}}
+const BASE=()=>[{id:'cardio',n:'Cardio oder Kurs',ex:[]},{id:'ruhe',n:'Ruhetag',ex:[],rest:1}];
+function fresh(){return{v:1,setup:0,name:'',goal:{k:2000,p:100,s:8000},restS:90,foods:[],meals:[],log:{},steps:{},kg:{},wo:{},backup:'',ex:{},types:[{id:'frei',n:'Training',ex:[]},...BASE()],plan:Array(7).fill('ruhe')}}
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const SMALL=/curl|seitheben|frontheben|face|butterfly|kickback|abdukt|addukt|waden|crunch|beinstreck|beinbeug/i;
+function exId(n){const x=slug(n);S.ex[x]??=SMALL.test(n)?EX(n,10,15,2.5):EX(n,8,12,/kniebeuge|kreuzheben|beinpresse|hip thrust/i.test(n)?5:2.5);return x}
+const TPL={
+ po:{n:'Beine & Po Fokus',t:[['Beine & Po',['Hip Thrust','Beinpresse','Rumänisches Kreuzheben','Bulgarian Split Squat','Abduktoren']],['Oberkörper',['Latzug','Rudern am Kabel','Schulterdrücken','Face Pulls','Bizepscurls']]],p:['cardio',0,1,'ruhe',0,1,'ruhe']},
+ gk:{n:'Ganzkörper, 3× pro Woche',t:[['Ganzkörper A',['Kniebeuge','Bankdrücken','Latzug','Rumänisches Kreuzheben','Seitheben']],['Ganzkörper B',['Beinpresse','Schulterdrücken','Rudern am Kabel','Hip Thrust','Bizepscurls']]],p:[0,'ruhe',1,'ruhe',0,'cardio','ruhe']},
+ ou:{n:'Oberkörper/Unterkörper, 4×',t:[['Oberkörper',['Bankdrücken','Latzug','Schulterdrücken','Rudern am Kabel','Bizepscurls','Trizepsdrücken']],['Unterkörper',['Kniebeuge','Rumänisches Kreuzheben','Beinpresse','Beinbeuger sitzend','Wadenheben']]],p:[0,1,'ruhe',0,1,'cardio','ruhe']},
+ ppl:{n:'Push/Pull/Beine, 6×',t:[['Push',['Bankdrücken','Schulterdrücken','Schrägbankdrücken','Seitheben','Trizepsdrücken']],['Pull',['Latzug','Rudern am Kabel','Face Pulls','Bizepscurls','Hammercurls']],['Beine',['Kniebeuge','Beinpresse','Rumänisches Kreuzheben','Beinbeuger sitzend','Wadenheben']]],p:[0,1,2,0,1,2,'ruhe']},
+ frei:{n:'Ohne festen Plan',t:[['Training',[]]],p:['ruhe','ruhe','ruhe','ruhe','ruhe','ruhe','ruhe']}};
+function applyTpl(k){const T=TPL[k];S.types=[...T.t.map(([n,l])=>({id:slug(n),n,ex:l.map(exId)})),...BASE()];S.plan=T.p.map(v=>typeof v==='number'?S.types[v].id:v)}
 let S;
 const okData=o=>o&&o.v===1&&Array.isArray(o.foods)&&Array.isArray(o.types)&&Array.isArray(o.meals)&&Array.isArray(o.plan)&&o.plan.length===7&&['goal','log','steps','kg','wo','ex'].every(k=>o[k]&&typeof o[k]==='object');
 try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):fresh();if(!okData(S)){localStorage.setItem(KEY+'-defekt',raw);S=fresh()}}catch{S=fresh()}
@@ -184,11 +181,12 @@ function vVerlauf(){
  <section><h2>Gewicht im Wochenschnitt</h2>${line(wk,'kg')}</section>`}
 
 function vMehr(){
- return `<div class="top"><h1>Mehr</h1></div>
+ return `<div class="top"><h1>${S.name?`Hallo, ${esc(S.name)}`:'Mehr'}</h1></div>
  <section><h2>Essen</h2><div class="list"><button class="item" data-a="foods"><span class="g">Meine Lebensmittel</span><b>${S.foods.length}</b></button><button class="item" data-a="recipe"><span class="g">Neues Rezept berechnen</span></button>${S.meals.map(m=>`<div class="row"><span class="g">${esc(m.n)}<br><span class="mut">gemerkte Mahlzeit</span></span><button class="quiet" data-a="delMeal" data-v="${esc(m.id)}">Löschen</button></div>`).join('')}</div></section>
  <section><h2>Trainingsplan</h2>${WD.map((w,i)=>`<div class="row" style="margin-bottom:8px"><b style="width:30px">${w}</b><select class="g" id="plan${i}" aria-label="Plan ${w}" data-c="plan" data-i="${i}">${S.types.map(t=>`<option value="${esc(t.id)}" ${S.plan[i]===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`).join('')}<div class="list">${S.types.filter(t=>!t.rest).map(t=>`<button class="item" data-a="editType" data-v="${esc(t.id)}"><span class="g">${esc(t.n)}</span><span class="mut">${t.ex.length} Übungen</span></button>`).join('')}<button class="item" data-a="newType"><span class="g">+ Neues Training</span></button></div></section>
- <section><h2>Einstellungen</h2><div class="list"><button class="item" data-a="goals"><span class="g">Tagesziele</span><span class="mut">${fmt(S.goal.k)} kcal, ${fmt(S.goal.p)} g Protein</span></button></div></section>
+ <section><h2>Einstellungen</h2><div class="list"><button class="item" data-a="setup"><span class="g">Profil neu einrichten${S.name?`<br><span class="mut">${esc(S.name)}</span>`:''}</span><span class="mut">Ziele, Plan, Favoriten</span></button><button class="item" data-a="goals"><span class="g">Tagesziele</span><span class="mut">${fmt(S.goal.k)} kcal, ${fmt(S.goal.p)} g Protein</span></button></div></section>
  <section><h2>Backup</h2><p class="mut" style="margin-bottom:12px">Deine Einträge liegen nur auf diesem Gerät. Sichere sie alle zwei Wochen, z. B. in „Dateien“. ${S.backup?`Letztes Backup: ${short(S.backup)}`:'Noch kein Backup erstellt.'}</p><div class="two"><button class="pri" data-a="export">Backup sichern</button><button data-a="import">Backup laden</button></div><input type="file" id="file" accept=".json,application/json" class="hide" data-c="file"></section>
+ <section><button class="quiet" data-a="resetAsk">Alles zurücksetzen</button></section>
  <section><p class="mut">Produktdaten beim Scannen: Open Food Facts (ODbL). Barcode-Erkennung: zxing-wasm (MIT).</p></section>`}
 
 // ---------- Eingabe-Fenster ----------
@@ -196,13 +194,14 @@ const dlg=$('#dlg');let cam=null,ctx={};
 function open(html){stopCam();$('#sheet').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function close(){if(dlg.open)dlg.close()}
 const head=t=>`<div class="row"><h2 class="g">${t}</h2><button data-a="close">Schließen</button></div>`;
+dlg.addEventListener('cancel',e=>{if(ob)e.preventDefault()});
 const fld=(id,l,v,m='decimal',x='')=>`<label>${l}<input id="${id}" ${m?`inputmode="${m}"`:''} value="${esc(v)}" ${x}></label>`;
 let pickMeal=null;
 dlg.addEventListener('close',()=>{stopCam();pickMeal=null;render()});
-dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&!ob)close()});
 
 function gramSheet(f,e){ // e = bestehender Eintrag
- const base=e?{...f,id:e.fid,n:e.n,k:e.k,p:e.p,c:e.c,f:e.f}:f,u=f?.u||null,g=e?e.g:u&&!base.cat?u.g:100;
+ const base=e?{...f,id:e.fid,n:e.n,k:e.k,p:e.p,c:e.c,f:e.f}:f,u=f?.u||null,g=e?e.g:u&&(!base.cat||['ei','ingwer'].includes(base.id))?u.g:100;
  ctx={k:'gram',f:base,u,e,unit:!!u&&Math.abs(g/u.g-Math.round(g/u.g*2)/2)<.01,m:e?e.m:pickMeal??nowMeal()};
  open(`${head(esc(base.n))}
  ${u?`<div class="seg" id="useg"><button data-a="unit" data-v="1">${esc(u.n)}</button><button data-a="unit" data-v="0">Gramm</button></div>`:''}
@@ -281,6 +280,31 @@ const LIB={'Beine & Po':['Kniebeuge','Goblet Squat','Hack Squat','Beinpresse','H
 function typeSheet(t){ctx={k:'type',t};open(`${head('Übungen')}${fld('tn','Name',t.n,'')}<div class="list">${t.ex.filter(x=>S.ex[x]).map(x=>`<div class="row"><button class="item g" data-a="exEdit" data-v="${esc(x)}"><span class="g">${esc(S.ex[x].n)}<br><span class="mut">${S.ex[x].lo}–${S.ex[x].hi} Wdh., +${fmt(S.ex[x].step,2)} kg</span></span></button><button class="quiet" data-a="exOut" data-v="${esc(x)}">Entfernen</button></div>`).join('')}</div>
  <label>Übung hinzufügen<select id="exadd"><option value="">Aus der Liste wählen</option><optgroup label="Meine Übungen">${Object.keys(S.ex).filter(x=>!t.ex.includes(x)).map(x=>`<option value="${esc(x)}">${esc(S.ex[x].n)}</option>`).join('')}</optgroup>${Object.entries(LIB).map(([g,l])=>`<optgroup label="${g}">${l.filter(n=>!Object.values(S.ex).some(e=>e.n===n)).map(n=>`<option value="lib:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label>${fld('exnew','oder neue Übung','','','placeholder="z. B. Glute Kickbacks"')}
  <button data-a="exIn">Übung hinzufügen</button><button class="pri wide" data-a="typeSave">Fertig</button>`)}
+const POP=['skyr','avo','ei','hafer','db:Banane','db:Apfel','huhn','reis','db:Magerquark','korn','db:Vollkornbrot','db:Milch, 1,5 %','db:Naturjoghurt, 1,5 %','db:Erdbeeren','tofu','lachs','walnuss','db:Mandeln','db:Kaffee, schwarz','ingwer','db:Whey-Proteinpulver','db:Nudeln, gekocht','kart','db:Kichererbsen, Dose'];
+const ACT=[['Kaum Bewegung','Büro, kaum Sport',1.2],['Leicht aktiv','1–3× Sport pro Woche',1.375],['Aktiv','3–5× Sport pro Woche',1.55],['Sehr aktiv','6–7× Sport oder körperliche Arbeit',1.725]];
+const GOALS=[['ab','Abnehmen',-400],['halten','Gewicht halten',0],['auf','Muskeln aufbauen',250]];
+let ob=null;
+function suggest(d){const b=10*d.kg+6.25*d.cm-5*d.age+(d.sex==='m'?5:-161),k=Math.max(d.sex==='m'?1500:1200,Math.round((b*ACT[d.act][2]+GOALS.find(g=>g[0]===d.goal)[2])/50)*50);return{k,p:Math.round(d.kg*(d.goal==='halten'?1.6:1.8)/5)*5}}
+function obSheet(){const d=ob,st=d.step,dots=`<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;let b='';
+ if(st===0)b=`<h2 class="obh">Willkommen bei Meine Bowl</h2><p>Essen tracken, Training loggen, Fortschritt sehen. Alles bleibt nur auf diesem Handy, ohne Konto.</p>${fld('obname','Wie heißt du? (optional)',d.name,'','autocomplete="given-name"')}`;
+ if(st===1)b=`<h2 class="obh">Über dich</h2><p class="mut">Damit schlägt die App passende Tagesziele vor.</p><div class="seg">${[['w','Weiblich'],['m','Männlich']].map(([v,l])=>`<button data-a="obSet" data-k="sex" data-v="${v}" aria-pressed="${d.sex===v}">${l}</button>`).join('')}</div>
+ <div class="two">${fld('obage','Alter',d.age||'','numeric')}${fld('obcm','Größe (cm)',d.cm||'','numeric')}</div>${fld('obkg','Gewicht (kg)',d.kg?inp(d.kg):'','decimal')}
+ <h3>Wie aktiv bist du?</h3><div class="opts">${ACT.map(([n,s],i)=>`<button data-a="obSet" data-k="act" data-v="${i}" aria-pressed="${d.act===i}"><b>${n}</b><span class="mut">${s}</span></button>`).join('')}</div>
+ <h3>Dein Ziel</h3><div class="seg">${GOALS.map(([v,l])=>`<button data-a="obSet" data-k="goal" data-v="${v}" aria-pressed="${d.goal===v}">${l}</button>`).join('')}</div>`;
+ if(st===2){const s=suggest(d);d.k??=s.k;d.p??=s.p;b=`<h2 class="obh">Deine Tagesziele</h2><div class="note"><p>Vorschlag: <b>${fmt(s.k)} kcal</b> und <b>${fmt(s.p)} g Protein</b> pro Tag.</p><p class="mut">Grob berechnet aus Alter, Größe, Gewicht und Aktivität. Passe es an, wenn du es besser weißt.</p></div>
+ <div class="two">${fld('gk','Kalorien (kcal)',inp(d.k),'numeric')}${fld('gp','Protein (g)',inp(d.p),'numeric')}</div>${fld('gs','Schritte pro Tag',inp(d.s||8000),'numeric')}${d.age<18?'<p class="mut">Unter 18 ist die Berechnung ungenau. Am besten das Ziel mit Eltern, Ärztin oder Arzt absprechen.</p>':''}`}
+ if(st===3)b=`<h2 class="obh">Dein Training</h2><p class="mut">Wähle eine Vorlage. Übungen und Tage kannst du danach jederzeit ändern.</p><div class="opts">${Object.entries(TPL).map(([k,t])=>`<button data-a="obSet" data-k="tpl" data-v="${k}" aria-pressed="${d.tpl===k}"><b>${t.n}</b><span class="mut">${t.t.map(x=>x[0]).join(' · ')}</span></button>`).join('')}</div>
+ ${d.tpl?`<h3>An welchen Tagen?</h3>${(applyTpl(d.tpl),d.plan&&d.planTpl===d.tpl&&(S.plan=[...d.plan]),WD.map((w,i)=>`<div class="row" style="margin-top:6px"><b style="width:30px">${w}</b><select class="g" id="obp${i}" aria-label="Plan ${w}">${S.types.map(t=>`<option value="${esc(t.id)}" ${S.plan[i]===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`).join(''))}`:''}`;
+ if(st===4)b=`<h2 class="obh">Was isst du oft?</h2><p class="mut">Tippe alles an, was du regelmäßig isst. Das landet als Schnellknopf auf deiner Startseite.</p><div class="pick">${POP.filter(food).map(id=>{const f=food(id);return `<button data-a="obFav" data-v="${esc(id)}" aria-pressed="${d.fav.includes(id)}">${art(f.n,f.cat)}<span>${esc(f.n)}</span></button>`}).join('')}</div>`;
+ open(`${dots}${b}<div class="two" style="margin-top:6px">${st?'<button data-a="obGo" data-v="-1">Zurück</button>':'<span></span>'}<button class="pri" data-a="obGo" data-v="1">${st===4?'Los geht’s':'Weiter'}</button></div>`)}
+function obRead(){const d=ob,v=id=>$('#'+id)?.value;
+ if(d.step===0)d.name=(v('obname')||'').trim().slice(0,30);
+ if(d.step===1){d.age=Math.round(num(v('obage')));d.cm=Math.round(num(v('obcm')));d.kg=num(v('obkg'));if(!d.sex)return'Bitte wähle weiblich oder männlich';if(d.age<12||d.age>100)return'Bitte prüfe dein Alter';if(d.cm<120||d.cm>230)return'Bitte prüfe deine Größe';if(d.kg<35||d.kg>250)return'Bitte prüfe dein Gewicht';if(d.act==null)return'Bitte wähle, wie aktiv du bist';if(!d.goal)return'Bitte wähle dein Ziel';const s=JSON.stringify([d.sex,d.age,d.cm,d.kg,d.act,d.goal]);if(s!==d.sig){d.sig=s;d.k=d.p=undefined}}
+ if(d.step===2){d.k=num(v('gk'));d.p=num(v('gp'));d.s=num(v('gs'))||8000;if(d.k<1200||d.k>6000)return'Bitte ein Kalorienziel zwischen 1200 und 6000 eingeben';if(!d.p||d.p>400)return'Bitte ein Proteinziel eingeben'}
+ if(d.step===3){if(!d.tpl)return'Bitte wähle eine Vorlage';if($('#obp0')){d.plan=WD.map((_,i)=>v('obp'+i));d.planTpl=d.tpl}}}
+function obFinish(){const d=ob,keep=S.setup;S.name=d.name;S.goal={k:d.k,p:d.p,s:d.s};if(!keep||d.tplNew!==false){applyTpl(d.tpl);S.plan=[...d.plan]}
+ for(const id of d.fav){const f=food(id);if(f)mine(f).fav=1}S.setup=1;ob=null;save();close();tab='heute';render();toast(d.name?`Viel Spaß, ${d.name}!`:'Alles eingerichtet')}
+function startOb(){ob={step:0,name:S.setup?S.name:'',fav:S.setup?S.foods.filter(f=>f.fav).map(f=>f.id):[],act:null};obSheet()}
 function goalsSheet(first){ctx={k:'goals'};open(`${first?'<h2>Willkommen! Deine Tagesziele</h2><p class="mut">Du kannst sie später jederzeit unter „Mehr“ ändern.</p>':head('Tagesziele')}${fld('gk','Kalorien (kcal)',first?'':inp(S.goal.k),'numeric','placeholder="z. B. 2000"')}${fld('gp','Protein (g)',first?'':inp(S.goal.p),'numeric','placeholder="z. B. 80"')}${fld('gs','Schritte',inp(S.goal.s),'numeric')}${fld('gr','Pause zwischen Sätzen (Sekunden)',S.restS||90,'numeric')}<button class="pri wide" data-a="goalSave">Speichern</button>`)}
 
 // ---------- Barcode ----------
@@ -313,6 +337,11 @@ const wo=()=>{const w=S.wo[D]??={t:S.plan[wd(D)],s:{}};w.s??={};return w};
 const setAt=(x,i)=>{const a=wo().s[x]??=[];while(a.length<=i)a.push({w:0,r:0});return a[i]};
 const A={
  tab(v){tab=v;render();scrollTo(0,0)},day(v){const n=add(D,+v);if(n<=today())D=n;render()},goto(v){D=v;render()},addTo(v){pickMeal=+v;searchSheet('gram',`${MEALS[v]}: Was hast du gegessen?`)},restAdd(v){if(rest.end){rest.end+=+v*1000;restDraw()}},restStop(){rest.end=0;restDraw()},
+ obSet(v,b){const k=b.dataset.k;if(k==='tpl'&&ob.tpl!==v)ob.plan=null;ob[k]=k==='act'?+v:v;const y=dlg.scrollTop;if(ob.step===1)obRead();obSheet();dlg.scrollTop=y},
+ obFav(v,b){const i=ob.fav.indexOf(v);i<0?ob.fav.push(v):ob.fav.splice(i,1);b.setAttribute('aria-pressed',i<0)},
+ obGo(v){if(+v>0){const e=obRead();if(e)return toast(e);if(ob.step===4)return obFinish()}else obRead();ob.step=Math.max(0,ob.step+ +v);obSheet()},
+ setup(){startOb()},resetAsk(){ctx={k:'reset'};open(`${head('Alles zurücksetzen?')}<p>Alle Einträge, Trainings, Rezepte und Einstellungen auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen. Sichere vorher ein Backup, wenn du etwas behalten willst.</p><button class="pri wide" data-a="resetGo">Alles löschen und neu starten</button>`)},
+ resetGo(){S=fresh();save();close();tab='heute';D=today();render();startOb()},
  week(v){week=Math.max(0,week+ +v);render()},close,
  scan:scanSheet,search(){searchSheet('gram','Was hast du gegessen?')},foods(){searchSheet('foodEdit','Meine Lebensmittel')},
  gram(v){gramSheet(food(v))},lastG(v){const g=+v;$('#g').value=inp(ctx.unit?g/ctx.u.g:g);gramUpd()},favT(b,el){const f=mine(ctx.f);f.fav=f.fav?0:1;ctx.f=f;save();el.textContent=f.fav?'Schnellknopf entfernen':'Als Schnellknopf';toast(f.fav?'Liegt jetzt unter „Schnell eintragen“':'Schnellknopf entfernt')},
@@ -344,7 +373,7 @@ const A={
  async export(){const name=`meine-bowl-${today()}.json`,file=new File([JSON.stringify(S)],name,{type:'application/json'});
   try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}S.backup=today();save();render()}catch(e){if(e.name!=='AbortError')toast('Backup hat nicht geklappt')}},
  import(){$('#file').click()},
- importGo(){S=ctx.o;S.setup=1;save();close();toast('Backup geladen')}
+ importGo(){S=ctx.o;S.setup=1;ob=null;save();close();toast('Backup geladen')}
 };
 function keep(fn){const y=scrollY;fn();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)});
@@ -363,6 +392,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dlg.open&&e.target.m
 // Nach Mitternacht automatisch auf den neuen Tag springen
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return stopCam();if(today()!==seen){if(D===seen)D=today();seen=today();if(!dlg.open)render()}});
 render();
-if(!S.setup)goalsSheet(true);
+if(!S.setup)startOb();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
