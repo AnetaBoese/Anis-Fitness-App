@@ -1,4 +1,5 @@
 'use strict';
+const APPV='2026-12-23.3';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------
@@ -181,7 +182,7 @@ function exCard(x,W){
  return `<div class="ex${okN>=n?' fin':''}"><div class="row"><h3 class="g">${esc(e.n)}</h3><span class="mut num">${okN}/${n}</span><button class="xbtn" data-a="exDrop" data-v="${esc(x)}" aria-label="${esc(e.n)} heute weglassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${last?`<p class="mut">Zuletzt ${short(last.d)}: ${last.s.map(s=>`${fmt(s.w,2)}×${s.r}`).join(' · ')}</p><p class="tip">${tip(x,last)}</p>`:`<p class="mut">Neu: ${e.lo}–${e.hi} saubere Wiederholungen</p>`}
  <div class="set hd" aria-hidden="true"><span>Satz</span><span>kg</span><span>Wdh.</span><span></span></div>
  ${Array.from({length:n},(_,i)=>{const c=cur[i]||{},p=last&&(last.s[i]||last.s[last.s.length-1]);return `<div class="set${valid(c)?' on':''}${valid(c)&&pb&&e1(c)>pb+.01?' pr':''}"><span class="mut">${i+1}</span><input id="w-${esc(x)}-${i}" aria-label="${esc(e.n)} Satz ${i+1} Kilogramm" inputmode="decimal" data-c="set" data-x="${esc(x)}" data-i="${i}" data-k="w" value="${valid(c)&&!c.w?'0':inp(c.w)}" placeholder="${p?fmt(p.w,2):''}"><input id="r-${esc(x)}-${i}" aria-label="${esc(e.n)} Satz ${i+1} Wiederholungen" inputmode="numeric" data-c="set" data-x="${esc(x)}" data-i="${i}" data-k="r" value="${c.r||''}" placeholder="${p?p.r:e.lo}"><button class="${valid(c)?'ok':''}" data-a="tick" data-x="${esc(x)}" data-i="${i}" aria-pressed="${!!valid(c)}" aria-label="Satz ${i+1} abhaken">✓</button></div>`}).join('')}
- <div class="row">${last&&!okN?`<button class="same" data-a="sameAll" data-v="${esc(x)}">Alles wie letztes Mal ✓</button>`:''}<button class="quiet sm" data-a="addSet" data-x="${esc(x)}" data-i="${n}">+ Satz</button><input class="note g" aria-label="Notiz zu ${esc(e.n)}" placeholder="Notiz, z. B. Sitz Stufe 4" value="${esc(e.note||'')}" data-c="note" data-x="${esc(x)}"></div></div>`}
+ ${last&&!okN?`<button class="same" data-a="sameAll" data-v="${esc(x)}">Alles wie letztes Mal ✓</button>`:''}<div class="row"><button class="quiet sm" data-a="addSet" data-x="${esc(x)}" data-i="${n}">+ Satz</button><input class="note g" aria-label="Notiz zu ${esc(e.n)}" placeholder="Notiz, z. B. Sitz Stufe 4" value="${esc(e.note||'')}" data-c="note" data-x="${esc(x)}"></div></div>`}
 function summary(W,xs){const s=xs.flatMap(x=>(W.s?.[x]||[]).filter(valid)),vol=s.reduce((a,b)=>a+b.w*b.r,0),pr=xs.filter(x=>{const h=history(x,D),pb=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0;return pb&&(W.s?.[x]||[]).some(c=>valid(c)&&e1(c)>pb+.01)}).length,min=W.t0&&W.t1?Math.max(1,Math.round((W.t1-W.t0)/6e4)):0;
  return `<div class="sumcard"><h3>Training abgeschlossen</h3><div class="kpi"><div><b>${min?min+' min':'–'}</b>Dauer</div><div><b>${s.length}</b>Sätze</div><div><b>${fmt(vol)} kg</b>bewegt</div><div><b>${pr}</b>${pr===1?'Rekord':'Rekorde'}</div></div></div>`}
 
@@ -222,11 +223,11 @@ function vVerlauf(){
 function vMehr(){
  return `<div class="top"><h1>${S.name?`Hallo, ${esc(S.name)}`:'Mehr'}</h1></div>
  <section><h2>Essen</h2><div class="list"><button class="item" data-a="foods"><span class="g">Meine Lebensmittel</span><b>${S.foods.length}</b></button><button class="item" data-a="recipe"><span class="g">Neues Rezept berechnen</span></button>${S.meals.map(m=>`<div class="row"><span class="g">${esc(m.n)}<br><span class="mut">gemerkte Mahlzeit</span></span><button class="quiet" data-a="delMeal" data-v="${esc(m.id)}">Löschen</button></div>`).join('')}</div></section>
- <section><h2>Trainingsplan</h2>${WD.map((w,i)=>`<div class="row" style="margin-bottom:8px"><b style="width:30px">${w}</b><select class="g" id="plan${i}" aria-label="Plan ${w}" data-c="plan" data-i="${i}">${S.types.map(t=>`<option value="${esc(t.id)}" ${S.plan[i]===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`).join('')}<div class="list">${S.types.filter(t=>!t.rest).map(t=>`<button class="item" data-a="editType" data-v="${esc(t.id)}"><span class="g">${esc(t.n)}</span><span class="mut">${t.ex.length} Übungen</span></button>`).join('')}<button class="item" data-a="newType"><span class="g">+ Neues Training</span></button></div></section>
+ <section><h2>Trainingsplan</h2>${WD.map((w,i)=>`<div class="row" style="margin-bottom:8px"><b style="width:30px">${w}</b><select class="g" id="plan${i}" aria-label="Plan ${w}" data-c="plan" data-i="${i}">${S.types.map(t=>`<option value="${esc(t.id)}" ${S.plan[i]===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`).join('')}<div class="list">${S.types.filter(t=>!t.rest).map(t=>`<div class="frow"><button class="item" data-a="editType" data-v="${esc(t.id)}"><span class="g">${esc(t.n)}</span><span class="mut">${t.ex.length} Übungen</span></button><button class="fav trash" data-a="typeDelRow" data-v="${esc(t.id)}" aria-label="${esc(t.n)} löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')}<button class="item" data-a="newType"><span class="g">+ Neues Training</span></button></div></section>
  <section><h2>Einstellungen</h2><div class="list"><button class="item" data-a="setup"><span class="g">Profil neu einrichten${S.name?`<br><span class="mut">${esc(S.name)}</span>`:''}</span><span class="mut">Ziele, Plan, Favoriten</span></button><button class="item" data-a="remind"><span class="g">Trinkerinnerung</span><span class="mut">über den Kalender</span></button><button class="item" data-a="goals"><span class="g">Tagesziele</span><span class="mut">${fmt(S.goal.k)} kcal, ${fmt(S.goal.p)} g Protein, ${fmt(S.goal.w/1000,1)} l</span></button></div></section>
  <section><h2>Backup</h2><p class="mut" style="margin-bottom:12px">Deine Einträge liegen nur auf diesem Gerät. Sichere sie alle zwei Wochen, z. B. in „Dateien“. ${S.backup?`Letztes Backup: ${short(S.backup)}`:'Noch kein Backup erstellt.'}</p><div class="two"><button class="pri" data-a="export">Backup sichern</button><button data-a="import">Backup laden</button></div><input type="file" id="file" accept=".json,application/json" class="hide" data-c="file"></section>
  <section><button class="quiet" data-a="resetAsk">Alles zurücksetzen</button></section>
- <section><p class="mut">Produktdaten beim Scannen: Open Food Facts (ODbL). Barcode-Erkennung: zxing-wasm (MIT).</p></section>`}
+ <section><p class="mut">Version ${APPV} · Produktdaten beim Scannen: Open Food Facts (ODbL). Barcode-Erkennung: zxing-wasm (MIT).</p></section>`}
 
 // ---------- Eingabe-Fenster ----------
 const dlg=$('#dlg');let cam=null,ctx={};
@@ -346,16 +347,14 @@ function obRead(){const d=ob,v=id=>$('#'+id)?.value;
 function obFinish(){const d=ob,keep=S.setup;if(S.starter!==d.starter){S.starter=d.starter;S.pet.n=STARTERS[d.starter].n}accent();S.name=d.name;S.goal={k:d.k,p:d.p,s:d.s,w:d.w};if(!keep||d.tplNew!==false){applyTpl(d.tpl);S.plan=[...d.plan]}
  for(const id of d.fav){const f=food(id);if(f)mine(f).fav=1}S.setup=1;ob=null;save();close();tab='heute';render();toast(`${S.pet.n} freut sich auf dich!`)}
 function startOb(){ob={starter:S.starter,step:0,name:S.setup?S.name:'',fav:S.setup?S.foods.filter(f=>f.fav).map(f=>f.id):[],act:null};obSheet()}
-function remindSheet(){ctx={k:'rem'};const o=(v,l,s)=>`<option value="${v}" ${v===s?'selected':''}>${l}</option>`,hs=Array.from({length:17},(_,i)=>i+6);
- open(`${head('Trinkerinnerung')}<p>Die App legt wiederkehrende Termine in deinem Handy-Kalender an. Der Kalender erinnert dich dann zuverlässig, auch wenn die App geschlossen ist.</p>
- <div class="two"><label>Von<select id="rf">${hs.map(h=>o(h,h+':00 Uhr',9)).join('')}</select></label><label>Bis<select id="rt">${hs.map(h=>o(h,h+':00 Uhr',20)).join('')}</select></label></div>
- <label>Wie oft?<select id="ri">${[[60,'Jede Stunde'],[90,'Alle 1,5 Stunden'],[120,'Alle 2 Stunden'],[180,'Alle 3 Stunden']].map(([v,l])=>o(v,l,120)).join('')}</select></label>
- <button class="pri wide" data-a="remindGo">Erinnerungen erstellen</button><p class="mut">Danach öffnet sich eine Kalenderdatei: Tippe auf „Alle hinzufügen“. Zum Abschalten löschst du die Termine „Wasser trinken“ im Kalender.</p>`)}
-async function makeIcs(){const f=+$('#rf').value,t=+$('#rt').value,i=+$('#ri').value;if(t<=f)return toast('„Bis“ muss nach „Von“ liegen');
- const d=today().replace(/-/g,''),st=Date.now().toString(36),ts=new Date().toISOString().replace(/[-:]|\.\d+/g,''),ev=[];
- for(let m=f*60;m<=t*60;m+=i){const hh=String(Math.floor(m/60)).padStart(2,'0'),mm=String(m%60).padStart(2,'0');ev.push(['BEGIN:VEVENT',`UID:wasser-${st}-${hh}${mm}@meine-bowl`,`DTSTAMP:${ts}`,`DTSTART:${d}T${hh}${mm}00`,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:💧 Wasser trinken','DESCRIPTION:Ein Glas Wasser und in Meine Bowl eintragen','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Wasser trinken','TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'))}
- const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meine Bowl//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n'),name='wasser-erinnerung.ics',file=new File([txt],name,{type:'text/calendar'});
- try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}toast(`${ev.length} Erinnerungen erstellt`);close()}catch(e){if(e.name!=='AbortError')toast('Hat nicht geklappt')}}
+const REM={f:[6,7,8,9,10,11,12],t:[16,17,18,19,20,21,22,23],i:[[60,'Jede Stunde'],[90,'Alle 1,5 Stunden'],[120,'Alle 2 Stunden'],[180,'Alle 3 Stunden']]};
+function remUrl(){return `reminders/wasser-${$('#rf').value}-${$('#rt').value}-${$('#ri').value}.ics`}
+function remindSheet(){ctx={k:'rem'};const o=(v,l,s)=>`<option value="${v}" ${v===s?'selected':''}>${l}</option>`;
+ open(`${head('Trinkerinnerung')}<p>Die Erinnerungen landen als wiederkehrende Termine in deinem Handy-Kalender. Der erinnert dich dann zuverlässig, auch wenn die App zu ist.</p>
+ <div class="two"><label>Von<select id="rf" data-c="rem">${REM.f.map(h=>o(h,h+':00 Uhr',9)).join('')}</select></label><label>Bis<select id="rt" data-c="rem">${REM.t.map(h=>o(h,h+':00 Uhr',20)).join('')}</select></label></div>
+ <label>Wie oft?<select id="ri" data-c="rem">${REM.i.map(([v,l])=>o(v,l,120)).join('')}</select></label>
+ <a class="btnlink pri" id="remgo" href="reminders/wasser-9-20-120.ics" target="_blank" rel="noopener">Im Kalender hinzufügen</a>
+ <div class="note"><p><b>So geht's weiter:</b> Es öffnet sich Safari mit einer Kalender-Vorschau. Tippe dort auf <b>„Alle hinzufügen“</b> und dann auf <b>„Fertig“</b>.</p><p class="mut">Auf Android öffnet sich die Datei mit deiner Kalender-App. Zum Abschalten löschst du die Termine „Wasser trinken“ im Kalender, jeweils mit „Alle zukünftigen Termine“.</p></div>`)}
 function goalsSheet(first){ctx={k:'goals'};open(`${first?'<h2>Willkommen! Deine Tagesziele</h2><p class="mut">Du kannst sie später jederzeit unter „Mehr“ ändern.</p>':head('Tagesziele')}${fld('gk','Kalorien (kcal)',first?'':inp(S.goal.k),'numeric','placeholder="z. B. 2000"')}${fld('gp','Protein (g)',first?'':inp(S.goal.p),'numeric','placeholder="z. B. 80"')}${fld('gs','Schritte',inp(S.goal.s),'numeric')}${fld('gw','Wasser pro Tag (ml)',S.goal.w,'numeric')}${fld('gr','Pause zwischen Sätzen (Sekunden)',S.restS||90,'numeric')}<button class="pri wide" data-a="goalSave">Speichern</button>`)}
 
 // ---------- Barcode ----------
@@ -399,12 +398,14 @@ const A={
  exDrop(v){const l=dayList(),w=wo(),had=(w.s?.[v]||[]).some(valid);if(had&&ctx.drop!==v){ctx.drop=v;return toast('Schon Sätze eingetragen. Zum Entfernen nochmal tippen.')}ctx.drop=null;w.ex=l.filter(x=>x!==v);if(w.s)delete w.s[v];save();keep(render)},
  sameAll(v){const h=history(v,D),last=h[h.length-1];if(!last)return;const w=wo();w.s??={};w.s[v]=last.s.map(s=>({w:s.w,r:s.r}));w.t0??=Date.now();save();keep(render);restStart(S.restS||90);toast('Sätze übernommen. Ändere einfach, was heute anders war.')},
  typeDel(){const t=ctx.t;if(ctx.delAsk!==t.id){ctx.delAsk=t.id;$('#tdel').textContent='Wirklich löschen? Nochmal tippen';return}S.types=S.types.filter(x=>x!==t);S.plan=S.plan.map(p=>p===t.id?'ruhe':p);save();close();toast(`„${t.n}“ gelöscht. Vergangene Trainings bleiben im Verlauf.`)},
+ typeDelRow(v){const t=S.types.find(x=>x.id===v);if(!t)return;ctx={k:'tdel',t};open(`${head('Training löschen?')}<p><b>${esc(t.n)}</b> wird aus deinen Trainings entfernt. Tage, an denen es geplant war, werden zum Ruhetag. Vergangene Einheiten bleiben im Verlauf.</p><button class="pri wide" data-a="typeDelGo">Ja, löschen</button>`)},
+ typeDelGo(){const t=ctx.t;S.types=S.types.filter(x=>x!==t);S.plan=S.plan.map(p=>p===t.id?'ruhe':p);save();close();toast(`„${t.n}“ gelöscht`)},
  pet(){petSheet()},starterAgain(){starterSheet()},
  pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
  starterGo(){if(!ctx.sel)return toast('Tippe auf einen Begleiter');S.starter=ctx.sel;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Begleiter!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
  drink(v){const before=S.water[D]||0,ml=Math.max(0,before+ +v);if(ml)S.water[D]=ml;else delete S.water[D];save();keep(render);if(before<S.goal.w&&ml>=S.goal.w)toast(`Trinkziel geschafft! ${S.pet.n} freut sich`)},
  favRow(v,b){const f=mine(food(v));f.fav=f.fav?0:1;save();b.setAttribute('aria-pressed',!!f.fav);b.setAttribute('aria-label',f.fav?'Aus Favoriten entfernen':'Zu Favoriten');if(ctx.cat==='Favoriten'&&!$('#q').value.trim())listUpd()},
- remind(){remindSheet()},remindGo(){makeIcs()},
+ remind(){remindSheet()},
  week(v){week=Math.max(0,week+ +v);render()},close,
  scan:scanSheet,search(){searchSheet('gram','Was hast du gegessen?')},foods(){searchSheet('foodEdit','Meine Lebensmittel')},
  gram(v){gramSheet(food(v))},lastG(v){const g=+v;$('#g').value=inp(ctx.unit?g/ctx.u.g:g);gramUpd()},favT(b,el){const f=mine(ctx.f);f.fav=f.fav?0:1;ctx.f=f;save();el.textContent=f.fav?'Aus Favoriten entfernen':'Zu Favoriten';toast(f.fav?'Liegt jetzt bei deinen Favoriten':'Aus Favoriten entfernt')},
@@ -445,6 +446,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='g')gramUpd();i
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
  if(c==='steps'||c==='kg'){const v=c==='steps'?Math.round(num(t.value.replace(/\./g,''))):num(t.value);if(c==='kg'&&v&&(v<25||v>300)){t.value=inp(S.kg[D]);return toast('Bitte das Gewicht prüfen')}if(v)S[c][D]=v;else delete S[c][D];save()}
  if(c==='note'){S.ex[t.dataset.x].note=t.value.trim();save()}
+ if(c==='rem'){$('#remgo').href=remUrl()}
  if(c==='wtype'){const w=wo();w.t=t.value;delete w.ex;save();render()}
  if(c==='plan'){S.plan[+t.dataset.i]=t.value;save()}
  if(c==='exsel'){exSel=t.value;keep(render)}
@@ -457,4 +459,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return stop
 fill();accent();render();
 if(!S.setup)startOb();else if(!S.starter)starterSheet();
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+ // Neue Version ist komplett geladen: neu starten, sobald nichts offen ist
+ const go=()=>{if(reloaded)return;if(dlg.open){dlg.addEventListener('close',go,{once:true});return}reloaded=true;location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)go()});
+}
