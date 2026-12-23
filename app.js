@@ -35,7 +35,7 @@ function applyTpl(k){const T=TPL[k];S.types=[...T.t.map(([n,l])=>({id:slug(n),n,
 let S;
 const okData=o=>o&&o.v===1&&Array.isArray(o.foods)&&Array.isArray(o.types)&&Array.isArray(o.meals)&&Array.isArray(o.plan)&&o.plan.length===7&&['goal','log','steps','kg','wo','ex'].every(k=>o[k]&&typeof o[k]==='object');
 try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):fresh();if(!okData(S)){localStorage.setItem(KEY+'-defekt',raw);S=fresh()}}catch{S=fresh()}
-function fill(){S.water??={};S.pet??={n:'Mochi'};S.goal.w??=2000}fill();
+function fill(){S.water??={};S.pet??={n:''};S.goal.w??=2000;if(S.starter&&(!S.pet.n||S.pet.n==='Mochi'))S.pet.n=STARTERS[S.starter].n}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{toast('Speichern nicht möglich: Speicher voll oder privater Modus');return false}}
 let tab='heute',D=today(),seen=today(),week=0,exSel='';
 let tt;function toast(t){const e=$('#toast');e.textContent=t;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{e.hidePopover()}catch{}},2600)}
@@ -119,24 +119,25 @@ function dayPts(d){const L=S.log[d]||[],t=sum(d),ms=new Set(L.map(e=>e.m)).size,
 const LV=[0,40,120,250,450,700,1000,1400,1900,2500,3200,4000];
 function petXp(){const ds=new Set([...Object.keys(S.log),...Object.keys(S.wo),...Object.keys(S.water),...Object.keys(S.steps)]);let x=0;for(const d of ds)if(d<=today())x+=dayPts(d).reduce((a,p)=>a+p[1],0);return x}
 function petLv(x){let l=0;while(l<LV.length-1&&x>=LV[l+1])l++;const nx=LV[l+1];return{l:l+1,from:LV[l],to:nx,pct:nx?Math.min(100,(x-LV[l])/(nx-LV[l])*100):100}}
-function petSvg(lv,happy){
- if(lv===1)return `<svg class="pet" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="30" ry="5" fill="#8c2f4f" opacity=".12"/><g class="bob"><path d="M60 18C38 18 26 52 26 72c0 22 15 34 34 34s34-12 34-34C94 52 82 18 60 18Z" fill="#fff6ec" stroke="#f0d6c4" stroke-width="2"/><g fill="#ffb4a2"><circle cx="46" cy="50" r="6"/><circle cx="72" cy="40" r="4"/><circle cx="74" cy="76" r="7"/><circle cx="44" cy="84" r="4"/></g><path d="M50 62l6 6 5-7 6 6" stroke="#d9b79f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
- const s=Math.min(1,.62+lv*.04),eyes=happy?'<path d="M47 66q4-5 8 0M65 66q4-5 8 0" stroke="#43202f" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M46 67h9M65 67h9" stroke="#43202f" stroke-width="3" stroke-linecap="round"/>';
- const extra=(lv>=4?'<path d="M60 26c0-10 6-16 15-17-1 9-7 15-15 17Z" fill="#7fa650"/><path d="M60 27c-2-7-7-11-13-11 0 7 5 11 13 11Z" fill="#a9c188"/>':'')+(lv>=6?'<g transform="translate(82 36) rotate(18)"><path d="M0 0l-11-7v14ZM0 0l11-7v14Z" fill="#b5446b"/><circle r="3.500" fill="#97284f"/></g>':'')+(lv>=9?'<path d="M44 22l6 8 10-12 10 12 6-8v14H44Z" fill="#ffd15c" stroke="#e8a92a" stroke-width="1.500" stroke-linejoin="round"/>':'');
- return `<svg class="pet" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="${34*s}" ry="5" fill="#8c2f4f" opacity=".12"/><g transform="translate(60 110) scale(${s}) translate(-60 -110)"><g class="bob">
- <circle cx="38" cy="40" r="11" fill="#ffc2ae"/><circle cx="82" cy="40" r="11" fill="#ffc2ae"/><circle cx="38" cy="40" r="5" fill="#ff9e8a"/><circle cx="82" cy="40" r="5" fill="#ff9e8a"/>
- <path d="M60 32c24 0 36 18 36 40 0 24-16 38-36 38S24 96 24 72c0-22 12-40 36-40Z" fill="#ffd3c2"/><path d="M60 32c24 0 36 18 36 40 0 6-1 11-3 16-6-26-20-44-46-50 4-4 8-6 13-6Z" fill="#ffe3d6"/>
- <ellipse cx="60" cy="86" rx="20" ry="16" fill="#fff1ea"/>${eyes}<ellipse cx="43" cy="76" rx="5" ry="3" fill="#ff9eab" opacity=".8"/><ellipse cx="77" cy="76" rx="5" ry="3" fill="#ff9eab" opacity=".8"/><path d="M56 75q4 4 8 0" stroke="#43202f" stroke-width="2.500" fill="none" stroke-linecap="round"/>${lv===2?'':'<ellipse cx="46" cy="109" rx="8" ry="4" fill="#ffc2ae"/><ellipse cx="74" cy="109" rx="8" ry="4" fill="#ffc2ae"/>'}${extra}${lv===2?'<path d="M30 84q8 6 15 0 8 6 15 0 8 6 15 0 8 6 15 0v12c0 10-13 14-30 14S30 106 30 96Z" fill="#fff6ec" stroke="#f0d6c4" stroke-width="2"/>':''}</g></g></svg>`}
-const STAGE=['Ei','Baby','Klein','Klein','Mit Blatt','Mit Blatt','Mit Schleife','Mit Schleife','Groß und stolz','König','König','Legende'];
+const STARTERS={avy:{n:'Avy',t:'Avocado',c:['#557a2e','#a9d07a'],tint:'#eef3e2'},berry:{n:'Berry',t:'Beere',c:['#c93a63','#ff94b0'],tint:'#fbe7ec'},nami:{n:'Nami',t:'Wasser',c:['#2f74b8','#8cc4f2'],tint:'#e5f0fa'},bana:{n:'Bana',t:'Banane',c:['#956800','#f2c14e'],tint:'#fbf1d8'}};
+function accent(){const s=STARTERS[S.starter]||STARTERS.berry,r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`);r.setProperty('--onrasp',`light-dark(#fff,#1b1a1f)`)}
+const CROWN='<svg class="crown" viewBox="0 0 60 30" aria-hidden="true"><path d="M4 26 8 6l12 10L30 2l10 14L52 6l4 20Z" fill="#ffd15c" stroke="#d49a12" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="18" r="3.500" fill="#e2566a"/></svg>';
+function petSvg(lv,happy,big){const k=S.starter||'berry',s=STARTERS[k];
+ if(lv===1)return `<svg class="pet${big?' big':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="#2c2a33" opacity=".1"/><g class="bob"><path d="M60 16C38 16 26 50 26 72c0 22 15 34 34 34s34-12 34-34C94 50 82 16 60 16Z" fill="#fffaf2" stroke="${s.c[0]}" stroke-width="2.500" opacity=".95"/><g fill="${s.c[1]}"><circle cx="46" cy="50" r="7"/><circle cx="72" cy="40" r="5"/><circle cx="74" cy="78" r="8"/><circle cx="44" cy="86" r="5"/></g><path d="M48 62l6 6 6-8 6 7" stroke="${s.c[0]}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></g></svg>`;
+ const sc=Math.min(1,.7+lv*.03);
+ return `<span class="pet petimg${big?' big':''}${lv>=6?' glow':''}" aria-hidden="true"><img src="pets/${k}.png" alt="" style="transform:scale(${sc})${happy?'':' ;filter:saturate(.75)'}">${lv>=9?CROWN:''}</span>`}
+function starterGrid(sel){return `<div class="starters">${Object.entries(STARTERS).map(([k,s])=>`<button data-a="pickStarter" data-v="${k}" aria-pressed="${sel===k}" style="--t:${s.tint};--c:${s.c[0]}"><img src="pets/${k}.png" alt="${s.n}"><b>${s.n}</b><span>${s.t}</span></button>`).join('')}</div>`}
+function starterSheet(){ctx={k:'starter',sel:S.starter||''};open(`<h2 class="obh">Wähle deinen Gefährten!</h2><p class="mut">Er wächst mit dir, je länger du dabei bist. Deine Wahl bestimmt auch die Farbe der App.</p>${starterGrid(ctx.sel)}<button class="pri wide" data-a="starterGo">Auswählen</button>`)}
+const STAGE=['Ei','Frisch geschlüpft','Neugierig','Neugierig','Stark','Stark','Glänzend','Glänzend','Champion','Champion mit Krone','Champion mit Krone','Legende'];
 function water(){const ml=S.water[D]||0,g=S.goal.w,n=Math.max(8,Math.ceil(g/250));
  return `<div class="row wat"><svg class="mv" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C17 15 10 22 10 30a14 14 0 0 0 28 0c0-8-7-15-14-25Z" fill="#7cc0e8"/><path d="M17 31c0 4 3 7 6 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg><span class="g">Wasser<br><span class="mut">${fmt(ml/1000,2)} von ${fmt(g/1000,1)} l</span><span class="cups">${Array.from({length:n},(_,i)=>`<i class="${i<ml/250-.01?'on':''}"></i>`).join('')}</span></span><button class="add" data-a="drink" data-v="-250" aria-label="Glas entfernen">−</button><button class="add" data-a="drink" data-v="250" aria-label="Glas Wasser hinzufügen">+</button></div>`}
 function petCard(){const x=petXp(),L=petLv(x),pts=dayPts(today()),got=pts.reduce((a,p)=>a+p[1],0),happy=got>0;
  return `<section><button class="petcard" data-a="pet">${petSvg(L.l,happy)}<span class="g"><b>${esc(S.pet.n)}</b><span class="mut">Level ${L.l}${L.l===1?' · schlüpft bald':''}</span><span class="bar"><i style="width:${L.pct}%"></i></span><span class="mut">Heute +${got} von 60 Punkten</span></span></button></section>`}
 function petSheet(){const x=petXp(),L=petLv(x),pts=dayPts(today());ctx={k:'pet'};
- open(`${head(esc(S.pet.n))}<div style="text-align:center">${petSvg(L.l,true).replace('class="pet"','class="pet big"')}<p><b>Level ${L.l}</b> · ${STAGE[L.l-1]} · ${fmt(x)} Punkte${L.to?`<br><span class="mut">Noch ${fmt(L.to-x)} Punkte bis Level ${L.l+1}</span>`:''}</p></div>
+ open(`${head(esc(S.pet.n))}<div style="text-align:center">${petSvg(L.l,true,1)}<p><b>Level ${L.l}</b> · ${STAGE[L.l-1]} · ${fmt(x)} Punkte${L.to?`<br><span class="mut">Noch ${fmt(L.to-x)} Punkte bis Level ${L.l+1}</span>`:''}</p></div>
  <h3>So wächst ${esc(S.pet.n)} heute</h3><div class="list">${pts.map(([n,g,m])=>`<div class="row" style="padding:10px 0"><span class="chk${g?' on':''}">${g?'✓':''}</span><span class="g">${n}</span><b class="num">+${m}</b></div>`).join('')}</div>
  <p class="mut">${esc(S.pet.n)} wächst, wenn du dranbleibst: eintragen, trinken, Protein, Bewegung. Weniger essen bringt keine Punkte, und ${esc(S.pet.n)} wird nie traurig, wenn du mal einen Tag aussetzt.</p>
- ${fld('petn','Name',S.pet.n,'')}<button class="pri wide" data-a="petSave">Speichern</button>`)}
+ ${fld('petn','Name',S.pet.n,'')}<button data-a="starterAgain">Anderen Gefährten wählen</button><button class="pri wide" data-a="petSave">Speichern</button>`)}
 
 // ---------- Ansichten ----------
 const ICON={heute:'<path d="M3 11h18a9 9 0 0 1-18 0ZM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',training:'<path d="M6.5 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/>',verlauf:'<path d="M4 4v16h16M8 15l4-5 3 3 5-7"/>',mehr:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
@@ -313,7 +314,7 @@ const ACT=[['Kaum Bewegung','Büro, kaum Sport',1.2],['Leicht aktiv','1–3× Sp
 const GOALS=[['ab','Abnehmen',-400],['halten','Gewicht halten',0],['auf','Muskeln aufbauen',250]];
 let ob=null;
 function suggest(d){const b=10*d.kg+6.25*d.cm-5*d.age+(d.sex==='m'?5:-161),k=Math.max(d.sex==='m'?1500:1200,Math.round((b*ACT[d.act][2]+GOALS.find(g=>g[0]===d.goal)[2])/50)*50);return{k,p:Math.round(d.kg*(d.goal==='halten'?1.6:1.8)/5)*5}}
-function obSheet(){const d=ob,st=d.step,dots=`<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;let b='';
+function obSheet(){const d=ob,st=d.step,dots=`<div class="steps">${[0,1,2,3,4,5].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;let b='';
  if(st===0)b=`<h2 class="obh">Willkommen bei Meine Bowl</h2><p>Essen tracken, Training loggen, Fortschritt sehen. Alles bleibt nur auf diesem Handy, ohne Konto.</p>${fld('obname','Wie heißt du? (optional)',d.name,'','autocomplete="given-name"')}`;
  if(st===1)b=`<h2 class="obh">Über dich</h2><p class="mut">Damit schlägt die App passende Tagesziele vor.</p><div class="seg">${[['w','Weiblich'],['m','Männlich']].map(([v,l])=>`<button data-a="obSet" data-k="sex" data-v="${v}" aria-pressed="${d.sex===v}">${l}</button>`).join('')}</div>
  <div class="two">${fld('obage','Alter',d.age||'','numeric')}${fld('obcm','Größe (cm)',d.cm||'','numeric')}</div>${fld('obkg','Gewicht (kg)',d.kg?inp(d.kg):'','decimal')}
@@ -323,16 +324,18 @@ function obSheet(){const d=ob,st=d.step,dots=`<div class="steps">${[0,1,2,3,4].m
  <div class="two">${fld('gk','Kalorien (kcal)',inp(d.k),'numeric')}${fld('gp','Protein (g)',inp(d.p),'numeric')}</div><div class="two">${fld('gs','Schritte pro Tag',inp(d.s||8000),'numeric')}${fld('gw','Wasser (ml)',inp(d.w||Math.round(d.kg*35/250)*250),'numeric')}</div>${d.age<18?'<p class="mut">Unter 18 ist die Berechnung ungenau. Am besten das Ziel mit Eltern, Ärztin oder Arzt absprechen.</p>':''}`}
  if(st===3)b=`<h2 class="obh">Dein Training</h2><p class="mut">Wähle eine Vorlage. Übungen und Tage kannst du danach jederzeit ändern.</p><div class="opts">${Object.entries(TPL).map(([k,t])=>`<button data-a="obSet" data-k="tpl" data-v="${k}" aria-pressed="${d.tpl===k}"><b>${t.n}</b><span class="mut">${t.t.map(x=>x[0]).join(' · ')}</span></button>`).join('')}</div>
  ${d.tpl?`<h3>An welchen Tagen?</h3>${(applyTpl(d.tpl),d.plan&&d.planTpl===d.tpl&&(S.plan=[...d.plan]),WD.map((w,i)=>`<div class="row" style="margin-top:6px"><b style="width:30px">${w}</b><select class="g" id="obp${i}" aria-label="Plan ${w}">${S.types.map(t=>`<option value="${esc(t.id)}" ${S.plan[i]===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`).join(''))}`:''}`;
+ if(st===5)b=`<h2 class="obh">Wähle deinen ersten Gefährten!</h2><p class="mut">Dein Fitness-Abenteuer beginnt jetzt. Er wächst mit dir, je länger du dabei bist.</p>${starterGrid(d.starter)}`;
  if(st===4)b=`<h2 class="obh">Was isst du oft?</h2><p class="mut">Tippe alles an, was du regelmäßig isst. Das landet als Favorit auf deiner Startseite. Weitere markierst du später in der Suche mit dem Herz.</p><div class="pick">${POP.filter(food).map(id=>{const f=food(id);return `<button data-a="obFav" data-v="${esc(id)}" aria-pressed="${d.fav.includes(id)}">${art(f.n,f.cat)}<span>${esc(f.n)}</span></button>`}).join('')}</div>`;
- open(`${dots}${b}<div class="two" style="margin-top:6px">${st?'<button data-a="obGo" data-v="-1">Zurück</button>':'<span></span>'}<button class="pri" data-a="obGo" data-v="1">${st===4?'Los geht’s':'Weiter'}</button></div>`)}
+ open(`${dots}${b}<div class="two" style="margin-top:6px">${st?'<button data-a="obGo" data-v="-1">Zurück</button>':'<span></span>'}<button class="pri" data-a="obGo" data-v="1">${st===5?'Los geht’s':'Weiter'}</button></div>`)}
 function obRead(){const d=ob,v=id=>$('#'+id)?.value;
  if(d.step===0)d.name=(v('obname')||'').trim().slice(0,30);
  if(d.step===1){d.age=Math.round(num(v('obage')));d.cm=Math.round(num(v('obcm')));d.kg=num(v('obkg'));if(!d.sex)return'Bitte wähle weiblich oder männlich';if(d.age<12||d.age>100)return'Bitte prüfe dein Alter';if(d.cm<120||d.cm>230)return'Bitte prüfe deine Größe';if(d.kg<35||d.kg>250)return'Bitte prüfe dein Gewicht';if(d.act==null)return'Bitte wähle, wie aktiv du bist';if(!d.goal)return'Bitte wähle dein Ziel';const s=JSON.stringify([d.sex,d.age,d.cm,d.kg,d.act,d.goal]);if(s!==d.sig){d.sig=s;d.k=d.p=undefined}}
  if(d.step===2){d.k=num(v('gk'));d.p=num(v('gp'));d.s=num(v('gs'))||8000;d.w=Math.min(6000,Math.max(500,num(v('gw'))||2000));if(d.k<1200||d.k>6000)return'Bitte ein Kalorienziel zwischen 1200 und 6000 eingeben';if(!d.p||d.p>400)return'Bitte ein Proteinziel eingeben'}
+ if(d.step===5&&!d.starter)return'Bitte wähle deinen Gefährten';
  if(d.step===3){if(!d.tpl)return'Bitte wähle eine Vorlage';if($('#obp0')){d.plan=WD.map((_,i)=>v('obp'+i));d.planTpl=d.tpl}}}
-function obFinish(){const d=ob,keep=S.setup;S.name=d.name;S.goal={k:d.k,p:d.p,s:d.s,w:d.w};if(!keep||d.tplNew!==false){applyTpl(d.tpl);S.plan=[...d.plan]}
- for(const id of d.fav){const f=food(id);if(f)mine(f).fav=1}S.setup=1;ob=null;save();close();tab='heute';render();toast(d.name?`Viel Spaß, ${d.name}!`:'Alles eingerichtet')}
-function startOb(){ob={step:0,name:S.setup?S.name:'',fav:S.setup?S.foods.filter(f=>f.fav).map(f=>f.id):[],act:null};obSheet()}
+function obFinish(){const d=ob,keep=S.setup;if(S.starter!==d.starter){S.starter=d.starter;S.pet.n=STARTERS[d.starter].n}accent();S.name=d.name;S.goal={k:d.k,p:d.p,s:d.s,w:d.w};if(!keep||d.tplNew!==false){applyTpl(d.tpl);S.plan=[...d.plan]}
+ for(const id of d.fav){const f=food(id);if(f)mine(f).fav=1}S.setup=1;ob=null;save();close();tab='heute';render();toast(`${S.pet.n} freut sich auf dich!`)}
+function startOb(){ob={starter:S.starter,step:0,name:S.setup?S.name:'',fav:S.setup?S.foods.filter(f=>f.fav).map(f=>f.id):[],act:null};obSheet()}
 function remindSheet(){ctx={k:'rem'};const o=(v,l,s)=>`<option value="${v}" ${v===s?'selected':''}>${l}</option>`,hs=Array.from({length:17},(_,i)=>i+6);
  open(`${head('Trinkerinnerung')}<p>Die App legt wiederkehrende Termine in deinem Handy-Kalender an. Der Kalender erinnert dich dann zuverlässig, auch wenn die App geschlossen ist.</p>
  <div class="two"><label>Von<select id="rf">${hs.map(h=>o(h,h+':00 Uhr',9)).join('')}</select></label><label>Bis<select id="rt">${hs.map(h=>o(h,h+':00 Uhr',20)).join('')}</select></label></div>
@@ -377,10 +380,12 @@ const A={
  tab(v){tab=v;render();scrollTo(0,0)},day(v){const n=add(D,+v);if(n<=today())D=n;render()},goto(v){D=v;render()},addTo(v){pickMeal=+v;searchSheet('gram',`${MEALS[v]}: Was hast du gegessen?`)},restAdd(v){if(rest.end){rest.end+=+v*1000;restDraw()}},restStop(){rest.end=0;restDraw()},
  obSet(v,b){const k=b.dataset.k;if(k==='tpl'&&ob.tpl!==v)ob.plan=null;ob[k]=k==='act'?+v:v;const y=dlg.scrollTop;if(ob.step===1)obRead();obSheet();dlg.scrollTop=y},
  obFav(v,b){const i=ob.fav.indexOf(v);i<0?ob.fav.push(v):ob.fav.splice(i,1);b.setAttribute('aria-pressed',i<0)},
- obGo(v){if(+v>0){const e=obRead();if(e)return toast(e);if(ob.step===4)return obFinish()}else obRead();ob.step=Math.max(0,ob.step+ +v);obSheet()},
+ obGo(v){if(+v>0){const e=obRead();if(e)return toast(e);if(ob.step===5)return obFinish()}else obRead();ob.step=Math.max(0,ob.step+ +v);obSheet()},
  setup(){startOb()},resetAsk(){ctx={k:'reset'};open(`${head('Alles zurücksetzen?')}<p>Alle Einträge, Trainings, Rezepte und Einstellungen auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen. Sichere vorher ein Backup, wenn du etwas behalten willst.</p><button class="pri wide" data-a="resetGo">Alles löschen und neu starten</button>`)},
- resetGo(){S=fresh();fill();save();close();tab='heute';D=today();render();startOb()},
- pet(){petSheet()},petSave(){S.pet.n=($('#petn').value.trim()||'Mochi').slice(0,20);save();close()},
+ resetGo(){S=fresh();fill();accent();save();close();tab='heute';D=today();render();startOb()},
+ pet(){petSheet()},starterAgain(){starterSheet()},
+ pickStarter(v,b){if(ob){ob.starter=v}else ctx.sel=v;document.querySelectorAll('[data-a=pickStarter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));const s=STARTERS[v],r=document.documentElement.style;r.setProperty('--rasp',`light-dark(${s.c[0]},${s.c[1]})`)},
+ starterGo(){if(!ctx.sel)return toast('Tippe auf einen Gefährten');S.starter=ctx.sel;if(!S.pet.n||S.pet.n==='Mochi')S.pet.n=STARTERS[S.starter].n;save();accent();close();toast(`${S.pet.n} ist jetzt dein Gefährte!`)},petSave(){S.pet.n=($('#petn').value.trim()||STARTERS[S.starter]?.n||'Avy').slice(0,20);save();close()},
  drink(v){const before=S.water[D]||0,ml=Math.max(0,before+ +v);if(ml)S.water[D]=ml;else delete S.water[D];save();keep(render);if(before<S.goal.w&&ml>=S.goal.w)toast(`Trinkziel geschafft! ${S.pet.n} freut sich`)},
  favRow(v,b){const f=mine(food(v));f.fav=f.fav?0:1;save();b.setAttribute('aria-pressed',!!f.fav);b.setAttribute('aria-label',f.fav?'Aus Favoriten entfernen':'Zu Favoriten');if(ctx.cat==='Favoriten'&&!$('#q').value.trim())listUpd()},
  remind(){remindSheet()},remindGo(){makeIcs()},
@@ -415,7 +420,7 @@ const A={
  async export(){const name=`meine-bowl-${today()}.json`,file=new File([JSON.stringify(S)],name,{type:'application/json'});
   try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}S.backup=today();save();render()}catch(e){if(e.name!=='AbortError')toast('Backup hat nicht geklappt')}},
  import(){$('#file').click()},
- importGo(){S=ctx.o;fill();S.setup=1;ob=null;save();close();toast('Backup geladen')}
+ importGo(){S=ctx.o;fill();accent();if(!S.starter)setTimeout(starterSheet,300);S.setup=1;ob=null;save();close();toast('Backup geladen')}
 };
 function keep(fn){const y=scrollY;fn();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)});
@@ -433,7 +438,7 @@ document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dlg.open&&e.target.matches('input')){e.preventDefault();if(e.target.id==='code')return A.codeGo();if(e.target.id==='q')return e.target.blur();if(e.target.id==='rg')return A.rAdd();if(e.target.id==='exnew')return A.exIn();$('#sheet .pri')?.click()}});
 // Nach Mitternacht automatisch auf den neuen Tag springen
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return stopCam();if(today()!==seen){if(D===seen)D=today();seen=today();if(!dlg.open)render()}});
-render();
-if(!S.setup)startOb();
+fill();accent();render();
+if(!S.setup)startOb();else if(!S.starter)starterSheet();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
