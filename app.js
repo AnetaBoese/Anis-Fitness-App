@@ -1,5 +1,5 @@
 'use strict';
-const APPV='2026-12-23.9';
+const APPV='2026-12-24.1';
 /* Meine Bowl – alle Daten liegen nur auf diesem Gerät (localStorage). */
 
 // ---------- Helfer ----------

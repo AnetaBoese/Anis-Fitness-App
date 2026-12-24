@@ -285,6 +285,7 @@ Linsen, gekocht|118|9|17|0.5
 Rote Linsen, getrocknet|345|25|51|1.7
 Linsen, getrocknet|335|24|49|1.6
 Hummus|270|7|12|20
+Dattel-Curry-Dip|305|3.5|13|26|EL:20
 Seidentofu|55|5|2|3
 Vegane Würstchen|230|17|5|15.5|Stück:50
 Veganes Burger-Patty|230|17|6|15|Stück:113
@@ -363,6 +364,7 @@ Fladenbrot|265|8.5|52|2
 Naan|290|9|48|6.5|Stück:90
 Brioche|350|8|50|12.5|Stück:40
 Laugenbrötchen|270|8.5|52|2.8|Stück:70
+Laugeneck (Butter-Laugencroissant)|385|7.5|45|19.5|Stück:90
 Körnerbrötchen|285|10|45|6.5|Stück:70
 Eiweißbrötchen|275|22|10|15|Stück:70
 Rosinenbrötchen|285|8|52|4.5|Stück:60
